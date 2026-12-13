@@ -28,6 +28,7 @@
         <StackPanel Grid.Row="0">
             <Menu Margin="0,0,0,8">
                 <MenuItem Header="_Tools">
+                    <MenuItem Header="_Auto Detect Game Folder" Click="DetectGameFolder" IsEnabled="{Binding CanDetectFolder}"/>
                     <MenuItem Header="_Backup Save Data (experimental)" Click="BackupSaveData" IsEnabled="{Binding CanBackup}"/>
                 </MenuItem>
                 <MenuItem Header="_View" SubmenuOpened="ViewOpened">
@@ -38,7 +39,6 @@
                     </MenuItem>
                 </MenuItem>
                 <MenuItem Header="_Help" SubmenuOpened="HelpOpened">
-                    <MenuItem Header="_Auto Detect Game Folder" Click="DetectGameFolder" IsEnabled="{Binding CanDetectFolder}"/>
                     <MenuItem Header="View _Log" Command="{Binding ViewLogCommand}"/>
                     <Separator/>
                     <MenuItem Header="_About" Click="About" InputGestureText="F1"/>
