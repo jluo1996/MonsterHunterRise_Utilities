@@ -1,0 +1,53 @@
+name: Release HuntSmith Installer
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-app:
+    uses: ./.github/workflows/build_HunterSmithApp.yml
+
+  installer:
+    needs: build-app
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: installer
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Download app artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: HuntSmithApp
+          path: publish
+
+      - name: Build installer
+        run: dotnet build installer\HuntSmith.Installer\HuntSmith.Installer.wixproj -c Release -p:AppPublishDir="${{ github.workspace }}\publish" -p:Version=3.0.${{ github.run_number }}
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HuntSmithInstaller
+          path: installer\HuntSmith.Installer\bin\**\*.msi
+          if-no-files-found: error
+
+      - name: Create GitHub Release
+        if: false # startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $msi = Get-ChildItem installer\HuntSmith.Installer\bin -Recurse -Filter *.msi | Select-Object -First 1
+          gh release create "${{ github.ref_name }}" $msi.FullName --generate-notes

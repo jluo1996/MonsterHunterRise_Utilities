@@ -1,7 +1,13 @@
 .vscode/
+**/.vs
+**/.csproj.user
 
 /src/**/obj
 /src/**/bin/
-/src/**/.vs
+
 /tests/**/obj/
 /tests/**/bin/
+
+/installer/HuntSmith.Installer/bin
+/installer/HuntSmith.Installer/obj
+/publish

@@ -1,0 +1,35 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="HuntSmith"
+           Manufacturer="HuntSmith"
+           Version="$(ProductVersion)"
+           UpgradeCode="B7C1E4A2-5D3F-4E8A-9C61-2F0A7D4B8E13"
+           Scope="perMachine">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of HuntSmith is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="HuntSmith" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="AppShortcutFolder" Name="HuntSmith" />
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="HuntSmith" Level="1">
+      <Files Include="$(AppPublishDir)\**" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+
+    <DirectoryRef Id="AppShortcutFolder">
+      <Component Id="StartMenuShortcut" Guid="3A9D5C70-1B2E-4F6A-8D47-C0E9B5A1F264">
+        <Shortcut Id="AppShortcut" Name="HuntSmith"
+                  Target="[INSTALLFOLDER]HuntSmith.exe"
+                  WorkingDirectory="INSTALLFOLDER" />
+        <RemoveFolder Id="RemoveShortcutFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\HuntSmith" Name="ShortcutInstalled"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+  </Package>
+</Wix>
