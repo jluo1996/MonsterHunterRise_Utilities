@@ -1,22 +1,3 @@
-local NintendoKeys = {
-    NONE = "NONE",
-    LU = "DPAD U",
-    LD = "DPAD D",
-    LL = "DPAD L",
-    LR = "DPAD R",
-    RU = "X",
-    RD = "B",
-    RL = "Y",
-    RR = "A",
-    LT = "L",
-    LB = "ZL",
-    RT = "R",
-    RB = "ZR",
-    LS = "LS",
-    RS = "RS",
-    CL = "Minus",
-    CR = "Plus",
-    CC = "UWU",
-}
-
-return NintendoKeys;
+version https://git-lfs.github.com/spec/v1
+oid sha256:0278496b29525815d15a99da96400c3ee6bb6707eefa6db9c2760156f6bd338f
+size 357

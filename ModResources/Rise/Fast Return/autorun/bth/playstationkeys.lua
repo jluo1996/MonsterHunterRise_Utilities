@@ -1,22 +1,3 @@
-local PlaystationKeys = {
-    NONE = "NONE",
-    LU = "DPAD U",
-    LD = "DPAD D",
-    LL = "DPAD L",
-    LR = "DPAD R",
-    RU = "Triangle",
-    RD = "Cross",
-    RL = "Circle",
-    RR = "Square",
-    LT = "L1",
-    LB = "L2",
-    RT = "R1",
-    RB = "R2",
-    LS = "L3",
-    RS = "R3",
-    CL = "Select",
-    CR = "Start",
-    CC = "UWU",
-}
-
-return PlaystationKeys;
+version https://git-lfs.github.com/spec/v1
+oid sha256:8e8d90927359b3221dec301e9c3d6b1bf0c65658d5b7a588bffecdd98c70d497
+size 388
