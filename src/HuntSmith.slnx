@@ -4,9 +4,9 @@
     <BuildType Name="Release" />
     <BuildType Name="Release_unit" />
   </Configurations>
-  <Project Path="..\..\tests\HuntSmith.Tests\HuntSmith.Tests.csproj">
+  <Project Path="..\tests\HuntSmith.Tests\HuntSmith.Tests.csproj">
     <Build Solution="Release|*" Project="false" />
   </Project>
-  <Project Path="..\HuntSmith.Core\HuntSmith.Core.csproj" />
-  <Project Path="HuntSmith.csproj" />
+  <Project Path="HuntSmith.Core\HuntSmith.Core.csproj" />
+  <Project Path="HuntSmith\HuntSmith.csproj" />
 </Solution>
