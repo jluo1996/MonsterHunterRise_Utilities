@@ -1,0 +1,10 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="WindowBgBrush" Color="#F1F5F9"/>
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#0F172A"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#475569"/>
+    <SolidColorBrush x:Key="BorderSubtleBrush" Color="#E2E8F0"/>
+    <SolidColorBrush x:Key="BadgeBgBrush" Color="#E2E8F0"/>
+    <SolidColorBrush x:Key="WarnBannerBrush" Color="#FEF08A"/>
+    <SolidColorBrush x:Key="ErrorBannerBrush" Color="#FECACA"/>
+</ResourceDictionary>

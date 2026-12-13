@@ -1,0 +1,21 @@
+<Window x:Class="HuntSmith.Views.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="About" Width="460" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FontFamily="Segoe UI" FontSize="14">
+    <StackPanel Margin="16">
+        <TextBlock Text="About This App" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,10">
+            The source code for this application is available on GitHub.<LineBreak/>
+            You can also download the latest version there.<LineBreak/><LineBreak/>
+            Visit the repository here:
+        </TextBlock>
+        <TextBlock Margin="0,0,0,16" TextWrapping="Wrap">
+            <Hyperlink Command="{Binding OpenRepositoryCommand}"><Run Text="{Binding Repository, Mode=OneWay}"/></Hyperlink>
+        </TextBlock>
+        <TextBlock Text="{Binding Version}" FontSize="12" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+        <Button Content="OK" IsDefault="True" IsCancel="True" MinWidth="80" HorizontalAlignment="Right"
+                Padding="12,5"/>
+    </StackPanel>
+</Window>

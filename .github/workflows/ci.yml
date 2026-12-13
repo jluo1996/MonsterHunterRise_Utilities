@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - 'release/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  validate:
+    uses: ./.github/workflows/validate_HuntSmith.yml
+
+  build:
+    uses: ./.github/workflows/build_HunterSmithApp.yml
+
+  ci-result:
+    if: always()
+    needs: [validate, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check results
+        run: |
+          echo "validate: ${{ needs.validate.result }}"
+          echo "build: ${{ needs.build.result }}"
+          if [ "${{ needs.validate.result }}" != "success" ] || [ "${{ needs.build.result }}" != "success" ]; then exit 1; fi

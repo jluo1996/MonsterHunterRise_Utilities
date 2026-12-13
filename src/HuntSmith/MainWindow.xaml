@@ -1,12 +1,123 @@
-﻿<Window x:Class="HuntSmith.MainWindow"
+<Window x:Class="HuntSmith.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:HuntSmith"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="HuntSmith" Width="920" MinWidth="660" MinHeight="480"
+        Icon="pack://application:,,,/Assets/app.png"
+        Background="{DynamicResource WindowBgBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Segoe UI" FontSize="14">
+    <Window.InputBindings>
+        <KeyBinding Key="F1" Command="{x:Static ApplicationCommands.Help}"/>
+    </Window.InputBindings>
+    <Window.CommandBindings>
+        <CommandBinding Command="{x:Static ApplicationCommands.Help}" Executed="About"/>
+    </Window.CommandBindings>
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible"/>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="12,5"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="24" KeyboardNavigation.TabNavigation="Cycle">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0">
+            <Menu Margin="0,0,0,8">
+                <MenuItem Header="_Tools">
+                    <MenuItem Header="_Backup Save Data (experimental)" Click="BackupSaveData" IsEnabled="{Binding CanBackup}"/>
+                </MenuItem>
+                <MenuItem Header="_View" SubmenuOpened="ViewOpened">
+                    <MenuItem Header="_Theme">
+                        <MenuItem x:Name="ThemeSystem" Header="_System" IsCheckable="True" Tag="System" Click="ThemeClick"/>
+                        <MenuItem x:Name="ThemeLight" Header="_Light" IsCheckable="True" Tag="Light" Click="ThemeClick"/>
+                        <MenuItem x:Name="ThemeDark" Header="_Dark" IsCheckable="True" Tag="Dark" Click="ThemeClick"/>
+                    </MenuItem>
+                </MenuItem>
+                <MenuItem Header="_Help" SubmenuOpened="HelpOpened">
+                    <MenuItem Header="_Auto Detect Game Folder" Click="DetectGameFolder" IsEnabled="{Binding CanDetectFolder}"/>
+                    <MenuItem Header="View _Log" Command="{Binding ViewLogCommand}"/>
+                    <Separator/>
+                    <MenuItem Header="_About" Click="About" InputGestureText="F1"/>
+                </MenuItem>
+            </Menu>
+            <TextBlock Text="HuntSmith" FontSize="32"             FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBlock Text="MOD MANAGER" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,16"/>
+            <DockPanel IsEnabled="{Binding Idle}" Margin="0,0,0,12">
+                <ComboBox DockPanel.Dock="Left" ItemsSource="{Binding Games}" SelectedItem="{Binding SelectedGame}"
+                          SelectionChanged="GameSelectionChanged" DropDownOpened="GameListOpened"
+                          DisplayMemberPath="DisplayName" Width="200" Margin="0,0,12,0"
+                          AutomationProperties.Name="Game"/>
+                <Button DockPanel.Dock="Right" Content="Browse..." Click="Browse"/>
+                <TextBlock Text="{Binding Folder}" ToolTip="{Binding Folder}" TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center"/>
+            </DockPanel>
+        </StackPanel>
+        <ListBox Grid.Row="1" ItemsSource="{Binding Mods}" IsEnabled="{Binding Idle}" SelectionChanged="ModRowChanged"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" BorderThickness="0" MinHeight="210"
+                 HorizontalContentAlignment="Stretch">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border Padding="10" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Selected}" VerticalAlignment="Center"
+                                      AutomationProperties.Name="{Binding Model.Name}" Margin="0,0,10,0"/>
+                            <Border DockPanel.Dock="Right" Background="{DynamicResource BadgeBgBrush}" CornerRadius="8" Padding="8,4"
+                                    VerticalAlignment="Center">
+                                <TextBlock Text="{Binding StatusText}"/>
+                            </Border>
+                            <Button DockPanel.Dock="Right" Content="Configure..." Click="Configure"
+                                    Visibility="{Binding Configurable, Converter={StaticResource Visible}}"
+                                    VerticalAlignment="Center"/>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Model.Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding Model.Description}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
 
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,12,0,0" IsEnabled="{Binding Idle}">
+            <Button Content="Select all" Command="{Binding SelectAllCommand}"/>
+            <Button Content="Refresh" Command="{Binding RefreshCommand}"/>
+            <Button Content="Install selected" Command="{Binding InstallCommand}" IsEnabled="{Binding CanWrite}"/>
+            <Button Content="Uninstall selected" Click="Uninstall" IsEnabled="{Binding CanWrite}"/>
+        </StackPanel>
+        <StackPanel Grid.Row="3" Margin="0,12,0,0">
+            <ProgressBar Height="4" IsIndeterminate="{Binding Busy}" Visibility="{Binding Busy, Converter={StaticResource Visible}}"/>
+            <TextBlock Text="{Binding Feedback}" TextWrapping="Wrap" Margin="0,8,0,4"/>
+            <DockPanel Margin="0,0,0,4">
+                <DockPanel.Style>
+                    <Style TargetType="DockPanel">
+                        <Setter Property="Background" Value="{DynamicResource WindowBgBrush}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding LogStatusMessage}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding LogStatusLevel}" Value="Warning">
+                                <Setter Property="Background" Value="{DynamicResource WarnBannerBrush}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding LogStatusLevel}" Value="Error">
+                                <Setter Property="Background" Value="{DynamicResource ErrorBannerBrush}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </DockPanel.Style>
+                <Button DockPanel.Dock="Right" Content="Dismiss" Command="{Binding DismissLogStatusCommand}"/>
+                <TextBlock Text="{Binding LogStatusMessage}" TextWrapping="Wrap" Margin="8,4"/>
+            </DockPanel>
+            <ScrollViewer Height="70" VerticalScrollBarVisibility="Auto" Focusable="False">
+                <ItemsControl ItemsSource="{Binding Results}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,1"/></DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </StackPanel>
     </Grid>
 </Window>

@@ -17,4 +17,7 @@ __pycache__/
 build/MHR_Util/
 debug_only/
 /src/**/obj
+/src/**/bin/
 /src/**/.vs
+/tests/**/obj/
+/tests/**/bin/

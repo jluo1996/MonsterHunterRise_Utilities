@@ -1,0 +1,40 @@
+name: Build HuntSmith App
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+env:
+  VersionMarjor: 3
+  VersionMinor: 0
+  VersionBuild: ${{ github.run_number }}
+  VersionRevision: ${{ github.run_attempt }}
+  Project: src\HuntSmith\HuntSmith.csproj
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Set Full Version
+        run: |
+          echo ("FullVersion=${{ env.VersionMarjor }}.${{ env.VersionMinor }}.${{ env.VersionBuild }}.${{ env.VersionRevision }}") >> $env:GITHUB_ENV
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            src
+            ModResources
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore "${{ env.Project }}"
+
+      - name: Build (Release)
+        run: dotnet build "${{ env.Project }}" -c Release --no-restore -p:Version=${{ env.FullVersion }}

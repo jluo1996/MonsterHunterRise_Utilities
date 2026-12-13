@@ -1,5 +1,9 @@
-﻿using System.Configuration;
-using System.Data;
+﻿using HuntSmith.Core.Operations;
+using HuntSmith.Services;
+using HuntSmith.ViewModels;
+using HuntSmith.Views;
+using Microsoft.Extensions.Logging;
+using Microsoft.Win32;
 using System.Windows;
 
 namespace HuntSmith
@@ -9,6 +13,89 @@ namespace HuntSmith
     /// </summary>
     public partial class App : Application
     {
+        private AppLog? log;
+
+        public ThemeManager Theme { get; } = new(new ThemeSettingsStore(ThemeSettingsStore.DefaultPath));
+
+        protected override void OnStartup(StartupEventArgs e)
+        {
+            base.OnStartup(e);
+            Theme.Apply();
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            SplashWindow splash = new();
+            splash.Show();
+            try
+            {
+                Start();
+#if DEBUG
+                // Keeps the splash visible long enough to preview it.
+                DateTime hold = DateTime.UtcNow.AddMilliseconds(1500);
+                while (DateTime.UtcNow < hold)
+                {
+                    Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Background);
+                    System.Threading.Thread.Sleep(20);
+                }
+#endif
+                MainWindow!.Show();
+                ShutdownMode = ShutdownMode.OnMainWindowClose;
+            }
+            catch (Exception ex)
+            {
+                splash.Close();
+                MessageBox.Show($"HuntSmith could not start.{Environment.NewLine}{ex.Message}", "HuntSmith",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+                Shutdown(1);
+                return;
+            }
+            splash.Close();
+            ILogger<App> startup = log!.For<App>();
+            startup.LogInformation("HuntSmith started.");
+            if (!System.IO.File.Exists(log.Path))
+            {
+                startup.LogWarning("The log file could not be created. Mod operations are still available.");
+            }
+        }
+
+        private void Start()
+        {
+            string root = System.IO.Path.Combine(AppContext.BaseDirectory, "ModResources", "Rise");
+            (Core.Catalog.GameModCatalog? catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler>? handlers) = Core.Mods.Rise.RiseModRegistration.Create(root);
+            GameInstallationResolver resolver = new(
+                new Dictionary<string, string> { ["rise"] = "MonsterHunterRise.exe" });
+            log = new AppLog(System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HuntSmith", "Logs"));
+            ModOperationService operations = new(catalog, handlers,
+                log.For<Core.Operations.ModOperationService>(), resolver);
+            static string? SteamPath()
+            {
+                return Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamPath", null) as string
+                ?? Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Valve\Steam", "InstallPath", null) as string;
+            }
+
+            MainWindowViewModel model = new(catalog, handlers, operations, resolver, root,
+                log.For<ViewModels.MainWindowViewModel>(), log.Path,
+                new Dictionary<string, IGameInstallationDetector>
+                {
+                    ["rise"] = new RiseSteamInstallationDetector(SteamPath, resolver, log.For<RiseSteamInstallationDetector>())
+                },
+                new Dictionary<string, IGameBackupService>
+                {
+                    ["rise"] = new RiseSteamBackupService(SteamPath, () => resolver.IsGameRunning("rise"))
+                },
+                                    foldersPath: System.IO.Path.Combine(
+                                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HuntSmith", "folders.json"));
+            log.Status += (level, message) => Dispatcher.BeginInvoke(() => model.ShowLogStatus(level, message));
+            MainWindow = new MainWindow
+            {
+                DataContext = model
+            };
+        }
+
+        protected override void OnExit(ExitEventArgs e)
+        {
+            log?.Dispose();
+            base.OnExit(e);
+        }
     }
 
 }
