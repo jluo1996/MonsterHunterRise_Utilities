@@ -1,20 +1,18 @@
 name: Release HuntSmith Installer
 
 on:
-  push:
-    tags:
-      - 'v*'
-  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: Installer version to apply to the MSI
+        required: true
+        type: string
 
 jobs:
-  build-app:
-    uses: ./.github/workflows/build_HunterSmithApp.yml
-
   installer:
-    needs: build-app
     runs-on: windows-latest
     permissions:
-      contents: write
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -34,7 +32,7 @@ jobs:
           path: publish
 
       - name: Build installer
-        run: dotnet build installer\HuntSmith.Installer\HuntSmith.Installer.wixproj -c Release -p:AppPublishDir="${{ github.workspace }}\publish" -p:Version=3.0.${{ github.run_number }}
+        run: dotnet build installer\HuntSmith.Installer\HuntSmith.Installer.wixproj -c Release -p:AppPublishDir="${{ github.workspace }}\publish" -p:Version=${{ inputs.version }}
 
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4

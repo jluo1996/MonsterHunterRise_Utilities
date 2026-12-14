@@ -2,13 +2,19 @@ name: Build HuntSmith App
 
 on:
   workflow_call:
+    inputs:
+      version:
+        description: Full app version
+        required: true
+        type: string
   workflow_dispatch:
+    inputs:
+      version:
+        description: Full app version
+        required: true
+        type: string
 
 env:
-  VersionMarjor: 3
-  VersionMinor: 0
-  VersionBuild: ${{ github.run_number }}
-  VersionRevision: ${{ github.run_attempt }}
   Project: src\HuntSmith\HuntSmith.csproj
 
 jobs:
@@ -16,10 +22,6 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - name: Set Full Version
-        run: |
-          echo ("FullVersion=${{ env.VersionMarjor }}.${{ env.VersionMinor }}.${{ env.VersionBuild }}.${{ env.VersionRevision }}") >> $env:GITHUB_ENV
-
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
@@ -37,7 +39,7 @@ jobs:
         run: dotnet restore "${{ env.Project }}" -r win-x64
 
       - name: Publish (Release)
-        run: dotnet publish "${{ env.Project }}" -c Release -r win-x64 --self-contained true -p:Version=${{ env.FullVersion }} -o publish
+        run: dotnet publish "${{ env.Project }}" -c Release -r win-x64 --self-contained true -p:Version=${{ inputs.version }} -o publish
 
       - name: Upload app artifact
         uses: actions/upload-artifact@v4
