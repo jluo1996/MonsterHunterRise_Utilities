@@ -6,6 +6,9 @@ on:
     branches:
       - main
       - 'release/**'
+  schedule:
+    - cron: '0 9 * * 1'
+      timezone: 'America/Los_Angeles'
 
 permissions:
   contents: read
@@ -55,7 +58,7 @@ jobs:
       version: ${{ needs.version.outputs.major }}.${{ needs.version.outputs.minor }}.${{ needs.version.outputs.build }}
 
   release-nightly:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     needs: [version, validate, installer]
     permissions:
       contents: write
