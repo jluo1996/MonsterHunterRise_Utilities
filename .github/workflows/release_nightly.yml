@@ -13,7 +13,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      actions: read
     concurrency:
       group: release-nightly
       cancel-in-progress: false
