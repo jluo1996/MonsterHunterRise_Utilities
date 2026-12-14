@@ -1,4 +1,5 @@
-﻿using HuntSmith.Core.Operations;
+﻿using HuntSmith.Core.Catalog;
+using HuntSmith.Core.Operations;
 using HuntSmith.Services;
 using HuntSmith.ViewModels;
 using HuntSmith.Views;
@@ -80,8 +81,15 @@ namespace HuntSmith
         private void Start()
         {
             string root = System.IO.Path.Combine(AppContext.BaseDirectory, "ModResources", "Rise");
-            (Core.Catalog.GameModCatalog? catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler>? handlers) =
-                Core.Mods.Rise.RiseModRegistration.Create(root, [new("world", "Monster Hunter: World")]);
+            string worldRoot = System.IO.Path.Combine(AppContext.BaseDirectory, "ModResources", "World");
+            (GameModCatalog Catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> Handlers) = Core.Mods.Rise.RiseModRegistration.Create(root);
+            (GameModCatalog Catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> Handlers) world = Core.Mods.World.WorldModRegistration.Create(worldRoot);
+            Core.Catalog.GameModCatalog catalog = new(
+                [.. Catalog.Games, .. world.Catalog.Games],
+                [.. Catalog.Games.SelectMany(game => Catalog.GetMods(game.Id)),
+                    .. world.Catalog.Games.SelectMany(game => world.Catalog.GetMods(game.Id))]);
+            IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers =
+                Handlers.Concat(world.Handlers).ToDictionary(pair => pair.Key, pair => pair.Value);
             GameInstallationResolver resolver = new(
                 new Dictionary<string, string>
                 {

@@ -1,9 +1,8 @@
-using HuntSmith.Core.Mods.Deployment;
 using HuntSmith.Core.Operations;
 
-namespace HuntSmith.Core.Mods.Rise;
+namespace HuntSmith.Core.Mods.Deployment;
 
-internal class RisePayloadHandler(Func<PayloadFile[]>[] variants) : IModHandler
+internal class PayloadHandler(Func<PayloadFile[]>[] variants) : IModHandler
 {
     public Task<ModInstallationStatus> CheckInstallationStatusAsync(ModOperationContext context, CancellationToken ct)
     {

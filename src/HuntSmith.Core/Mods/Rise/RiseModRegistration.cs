@@ -24,7 +24,7 @@ public static class RiseModRegistration
         void Fixed(string id, string name, string description, string folder, string destination = "",
             IReadOnlyList<string>? prerequisites = null)
         {
-            Add(id, name, description, new RisePayloadHandler([() => FileDeployment.Load(root, folder, destination)]), prerequisites);
+            Add(id, name, description, new PayloadHandler([() => FileDeployment.Load(root, folder, destination)]), prerequisites);
         }
 
         Fixed("reframework", "REFramework", "Modding framework for Rise.", "REFramework");
