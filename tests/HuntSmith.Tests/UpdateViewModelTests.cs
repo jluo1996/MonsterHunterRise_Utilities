@@ -22,8 +22,10 @@ public class UpdateViewModelTests
 
     private sealed class FakeDownloader(Exception? error = null) : IUpdateDownloader
     {
-        public Task<string> DownloadAsync(ReleaseInfo release, IProgress<double> progress, CancellationToken ct) =>
-            error is null ? Task.FromResult("C:\\temp\\x.msi") : Task.FromException<string>(error);
+        public Task<string> DownloadAsync(ReleaseInfo release, IProgress<double> progress, CancellationToken ct)
+        {
+            return error is null ? Task.FromResult("C:\\temp\\x.msi") : Task.FromException<string>(error);
+        }
     }
 
     private sealed class FakeLauncher(bool accepted) : IUpdateInstallerLauncher
@@ -52,9 +54,12 @@ public class UpdateViewModelTests
     private static Harness Make(ReleaseInfo? found = null, Exception? checkError = null, Exception? downloadError = null,
         bool launchAccepted = true, UpdateSettings? settings = null)
     {
-        Harness h = new() { Settings = settings ?? new UpdateSettings(false, true) };
-        h.Checker = new FakeChecker(found, checkError);
-        h.Launcher = new FakeLauncher(launchAccepted);
+        Harness h = new()
+        {
+            Settings = settings ?? new UpdateSettings(false, true),
+            Checker = new FakeChecker(found, checkError),
+            Launcher = new FakeLauncher(launchAccepted)
+        };
         h.Vm = new UpdateViewModel(h.Checker, new FakeDownloader(downloadError), h.Launcher,
             () => h.Settings, s => h.Settings = s, "3.0.10.1", () => h.Shutdowns++);
         return h;

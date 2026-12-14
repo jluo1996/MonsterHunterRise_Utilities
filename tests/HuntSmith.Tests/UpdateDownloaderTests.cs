@@ -1,6 +1,6 @@
+using HuntSmith.Core.Updates;
 using System.Net;
 using System.Security.Cryptography;
-using HuntSmith.Core.Updates;
 using Xunit;
 
 namespace HuntSmith.Tests;
@@ -9,17 +9,24 @@ public class UpdateDownloaderTests
 {
     private sealed class BytesHandler(byte[] bytes) : HttpMessageHandler
     {
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
-            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) });
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) });
+        }
     }
 
     private sealed class SyncProgress(Action<double> onReport) : IProgress<double>
     {
-        public void Report(double value) => onReport(value);
+        public void Report(double value)
+        {
+            onReport(value);
+        }
     }
 
-    private static ReleaseInfo Rel(string? sha) =>
-        new("v3.0.12-nightly", "n", true, false, "u", "", DateTimeOffset.UnixEpoch, "https://x/a.msi", sha, 0);
+    private static ReleaseInfo Rel(string? sha)
+    {
+        return new("v3.0.12-nightly", "n", true, false, "u", "", DateTimeOffset.UnixEpoch, "https://x/a.msi", sha, 0);
+    }
 
     private static (UpdateDownloader, string) Make(byte[] bytes)
     {

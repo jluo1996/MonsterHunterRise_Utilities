@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Official release tag
+        required: true
+        type: string
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release-official
+      cancel-in-progress: false
+    steps:
+      - name: Download installer artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: HuntSmithInstaller
+          path: installer
+
+      - name: Delete existing nightly releases and tags
+        uses: jluo1996/delete-releases-action@v1
+        with:
+          tag-pattern: '*-nightly'
+          keep-latest: '0'
+          remove-tags: 'true'
+          repository: ${{ github.repository }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ inputs.tag }}
+          generate_release_notes: true
+          name: HuntSmithInstaller
+          files: |
+            **/*.msi
+          prerelease: false
+          make_latest: true

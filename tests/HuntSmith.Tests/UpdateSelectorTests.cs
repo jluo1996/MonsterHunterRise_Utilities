@@ -5,8 +5,10 @@ namespace HuntSmith.Tests;
 
 public class UpdateSelectorTests
 {
-    private static ReleaseInfo Rel(string tag, bool pre = false, bool draft = false, string? msi = "https://x/a.msi") =>
-        new(tag, tag, pre, draft, "https://x/" + tag, "", DateTimeOffset.UnixEpoch, msi, null, 0);
+    private static ReleaseInfo Rel(string tag, bool pre = false, bool draft = false, string? msi = "https://x/a.msi")
+    {
+        return new(tag, tag, pre, draft, "https://x/" + tag, "", DateTimeOffset.UnixEpoch, msi, null, 0);
+    }
 
     [Theory]
     [InlineData("v3.0.12-nightly", "3.0.12")]
@@ -19,7 +21,10 @@ public class UpdateSelectorTests
     }
 
     [Fact]
-    public void RejectsUnparsableTag() => Assert.False(UpdateSelector.TryParseVersion("latest", out _));
+    public void RejectsUnparsableTag()
+    {
+        Assert.False(UpdateSelector.TryParseVersion("latest", out _));
+    }
 
     [Fact]
     public void StableChannelIgnoresPrereleases()

@@ -63,7 +63,7 @@ public partial class MainWindowViewModel : ObservableObject
         this.detectors = detectors ?? new Dictionary<string, IGameInstallationDetector>();
         this.backups = backups ?? new Dictionary<string, IGameBackupService>();
         this.backupRoot = backupRoot ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HuntSmith", "Backups");
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HuntSmith", "userdata");
         this.logPath = logPath;
         GestureFile = Path.Combine(resourceRoot, "GestureLUT.data");
         SelectedGame = Games.FirstOrDefault();
@@ -263,7 +263,11 @@ public partial class MainWindowViewModel : ObservableObject
             SaveFolders();
         }
         Folder = installation?.RootPath ?? "No game folder selected";
-        Feedback = installation is not null ? "Checking mod status..." : path is null
+        Feedback = installation is not null
+            ? catalog.GetMods(SelectedGame?.Id ?? "").Count == 0
+                ? $"No mods are available for {SelectedGame?.DisplayName ?? "this game"} yet."
+                : "Checking mod status..."
+            : path is null
             ? "Choose a game folder to check mod status." : "That folder does not contain the selected game's executable.";
         if (clearResults)
         {

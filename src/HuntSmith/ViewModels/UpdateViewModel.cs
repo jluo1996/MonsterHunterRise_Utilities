@@ -132,7 +132,10 @@ public partial class UpdateViewModel(
     }
 
     [RelayCommand]
-    private void Dismiss() => Dismissed = true;
+    private void Dismiss()
+    {
+        Dismissed = true;
+    }
 
     [RelayCommand]
     private void OpenReleaseNotes()

@@ -129,7 +129,7 @@ namespace HuntSmith
             await updates.CheckNowCommand.ExecuteAsync(null);
             if (!updates.IsBannerVisible && updates.Status is { } status && IsLoaded)
             {
-                MessageBox.Show(this, status, "Check for updates", MessageBoxButton.OK, MessageBoxImage.Information);
+                _ = MessageBox.Show(this, status, "Check for updates", MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
 

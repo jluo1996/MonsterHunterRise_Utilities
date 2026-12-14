@@ -8,7 +8,7 @@ namespace HuntSmith.Core.Mods.Rise;
 public static class RiseModRegistration
 {
     public static (GameModCatalog Catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> Handlers)
-        Create(string resourceRoot)
+        Create(string resourceRoot, IEnumerable<GameDefinition>? additionalGames = null)
     {
         const string game = "rise";
         const string autorun = "reframework/autorun";
@@ -24,7 +24,7 @@ public static class RiseModRegistration
         void Fixed(string id, string name, string description, string folder, string destination = "",
             IReadOnlyList<string>? prerequisites = null)
         {
-            Add(id, name, description, new RisePayloadHandler([() => FileDeployment.Load(root, folder, destination)]), prerequisites);
+            Add(id, name, description, new PayloadHandler([() => FileDeployment.Load(root, folder, destination)]), prerequisites);
         }
 
         Fixed("reframework", "REFramework", "Modding framework for Rise.", "REFramework");
@@ -45,6 +45,7 @@ public static class RiseModRegistration
         Fixed("skip-dango-song", "Skip Dango Song", "Skips the Dango song.", "Skip Dango Song", autorun, frameworks);
         Fixed("vip-dango-ticket", "VIP Dango Ticket", "Makes Dango Tickets give 100% activation rate to all Dango. Also optionally enables infinite Dango Tickets, all Daily Dango, or customized Hopping Skewer levels.", "VIP Dango Ticket", autorun, frameworks);
         Fixed("auto-likes", "Auto Likes", "Automatically sends likes.", "AutoLikes", autorun, frameworks);
-        return (new GameModCatalog([new(game, "Monster Hunter Rise")], mods), handlers);
+        IEnumerable<GameDefinition> games = [new(game, "Monster Hunter Rise"), .. additionalGames ?? []];
+        return (new GameModCatalog(games, mods), handlers);
     }
 }

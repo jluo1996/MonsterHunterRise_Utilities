@@ -8,7 +8,7 @@ namespace HuntSmith.Core.Mods.Rise;
 public sealed record TeleportOptions(string GestureName);
 
 internal sealed class TeleportHandler(string root)
-    : RisePayloadHandler([() => Load(root)]), IConfigurableMod<TeleportOptions>
+    : PayloadHandler([() => Load(root)]), IConfigurableMod<TeleportOptions>
 {
     private static readonly Regex Comparison = new(@"(\bcurNodeID\s*==\s*)732121360\b");
 

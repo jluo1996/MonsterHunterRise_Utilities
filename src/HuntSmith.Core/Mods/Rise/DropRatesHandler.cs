@@ -8,7 +8,7 @@ public enum DropRateVariant { Balanced, NotSoBalanced, Unbalanced }
 public sealed record DropRatesOptions(DropRateVariant Variant);
 
 internal sealed class DropRatesHandler(string root)
-    : RisePayloadHandler(Enum.GetValues<DropRateVariant>().Select(variant => new Func<PayloadFile[]>(() => Load(root, variant))).ToArray()),
+    : PayloadHandler(Enum.GetValues<DropRateVariant>().Select(variant => new Func<PayloadFile[]>(() => Load(root, variant))).ToArray()),
       IConfigurableMod<DropRatesOptions>
 {
     public DropRatesOptions CreateDefaults()
