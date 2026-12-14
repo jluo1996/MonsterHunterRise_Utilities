@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <ApplicationIcon>..\..\favicon.ico</ApplicationIcon>
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
     <Configurations>Debug;Release;Release_unit</Configurations>
   </PropertyGroup>
@@ -15,6 +16,7 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="log4net" Version="3.6.0" />
     <Resource Include="Assets\**" />
+    <Resource Include="..\..\favicon.ico" Link="Assets\favicon.ico" />
     <Content Include="..\..\ModResources\**\*" Link="ModResources\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

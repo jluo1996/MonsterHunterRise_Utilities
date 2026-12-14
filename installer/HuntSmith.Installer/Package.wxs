@@ -5,6 +5,7 @@
            UpgradeCode="B7C1E4A2-5D3F-4E8A-9C61-2F0A7D4B8E13"
            Scope="perMachine">
 
+    <Icon Id="HuntSmithIcon" SourceFile="..\..\favicon.ico" />
     <MajorUpgrade DowngradeErrorMessage="A newer version of HuntSmith is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
@@ -25,7 +26,8 @@
       <Component Id="StartMenuShortcut" Guid="3A9D5C70-1B2E-4F6A-8D47-C0E9B5A1F264">
         <Shortcut Id="AppShortcut" Name="HuntSmith"
                   Target="[INSTALLFOLDER]HuntSmith.exe"
-                  WorkingDirectory="INSTALLFOLDER" />
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="HuntSmithIcon" />
         <RemoveFolder Id="RemoveShortcutFolder" On="uninstall" />
         <RegistryValue Root="HKCU" Key="Software\HuntSmith" Name="ShortcutInstalled"
                        Type="integer" Value="1" KeyPath="yes" />
