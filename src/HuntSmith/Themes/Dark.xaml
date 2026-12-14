@@ -5,6 +5,10 @@
     <SolidColorBrush x:Key="TextSecondaryBrush" Color="#94A3B8"/>
     <SolidColorBrush x:Key="BorderSubtleBrush" Color="#334155"/>
     <SolidColorBrush x:Key="BadgeBgBrush" Color="#334155"/>
+    <SolidColorBrush x:Key="InstalledStatusBgBrush" Color="#14532D"/>
+    <SolidColorBrush x:Key="InstalledStatusTextBrush" Color="#BBF7D0"/>
+    <SolidColorBrush x:Key="UnknownStatusBgBrush" Color="#78350F"/>
+    <SolidColorBrush x:Key="UnknownStatusTextBrush" Color="#FDE68A"/>
     <SolidColorBrush x:Key="WarnBannerBrush" Color="#713F12"/>
     <SolidColorBrush x:Key="ErrorBannerBrush" Color="#7F1D1D"/>
 </ResourceDictionary>

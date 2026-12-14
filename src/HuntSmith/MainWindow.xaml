@@ -91,9 +91,34 @@
                         <DockPanel>
                             <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Selected}" VerticalAlignment="Center"
                                       AutomationProperties.Name="{Binding Model.Name}" Margin="0,0,10,0"/>
-                            <Border DockPanel.Dock="Right" Background="{DynamicResource BadgeBgBrush}" CornerRadius="8" Padding="8,4"
-                                    VerticalAlignment="Center">
-                                <TextBlock Text="{Binding StatusText}"/>
+                            <Border DockPanel.Dock="Right" CornerRadius="8" Padding="8,4" VerticalAlignment="Center">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="{DynamicResource BadgeBgBrush}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Status}" Value="Installed">
+                                                <Setter Property="Background" Value="{DynamicResource InstalledStatusBgBrush}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="Unknown">
+                                                <Setter Property="Background" Value="{DynamicResource UnknownStatusBgBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="{Binding StatusText}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Status}" Value="Installed">
+                                                    <Setter Property="Foreground" Value="{DynamicResource InstalledStatusTextBrush}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Status}" Value="Unknown">
+                                                    <Setter Property="Foreground" Value="{DynamicResource UnknownStatusTextBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
                             </Border>
                             <Button DockPanel.Dock="Right" Content="Configure..." Click="Configure"
                                     Visibility="{Binding Configurable, Converter={StaticResource Visible}}"
