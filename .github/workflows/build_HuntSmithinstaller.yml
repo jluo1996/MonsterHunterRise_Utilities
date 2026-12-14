@@ -15,18 +15,18 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 1
           sparse-checkout: installer
 
       - name: Set up .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
       - name: Download app artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: HuntSmithApp
           path: publish
@@ -35,7 +35,7 @@ jobs:
         run: dotnet build installer\HuntSmith.Installer\HuntSmith.Installer.wixproj -c Release -p:AppPublishDir="${{ github.workspace }}\publish" -p:Version=${{ inputs.version }}
 
       - name: Upload installer artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: HuntSmithInstaller
           path: installer\HuntSmith.Installer\bin\**\*.msi
