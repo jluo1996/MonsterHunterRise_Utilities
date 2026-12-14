@@ -33,6 +33,7 @@ public static class RiseModRegistration
         Fixed("spirit-birds", "Spirit Birds", "Changes Spiribird behavior.", "Spirit Birds v1.8", autorun, frameworks);
         Fixed("auto-argosy", "Auto Argosy", "Automates Argosy collection.", "Auto Argosy", autorun, frameworks);
         Fixed("auto-cohoot-nest", "Auto Cohoot Nest", "Automates Cohoot nest collection.", "Auto Cohoot Nest", autorun, frameworks);
+        Fixed("item-set-auto-resupply", "Item Set Auto Resupply", "Automatically resupply at the end of a mission according to a preset combination of item sets.", "Item Set Auto Resupply", "reframework", frameworks);
         Fixed("mhr-overlay", "MHR Overlay", "Displays gameplay information in an overlay.", "MHR Overlay v2.7.3", prerequisites: frameworks);
         Add("drop-rates-enhanced", "Drop Rates Enhanced", "Changes drop rates with a choice of variants.", new DropRatesHandler(root));
         Fixed("charm-editor", "Charm Editor", "Adds a charm editor.", "Charm Editor", "reframework/plugins", frameworks);
@@ -42,6 +43,7 @@ public static class RiseModRegistration
         Fixed("custom-in-game-mod-menu", "Custom In Game Mod Menu", "Adds an in-game mod menu.", "Custom In Game Mod Menu", autorun, frameworks);
         Fixed("skip-intro-logo", "Skip Intro Logo", "Skips startup logos.", "Skip Intro Logo", autorun, frameworks);
         Fixed("skip-dango-song", "Skip Dango Song", "Skips the Dango song.", "Skip Dango Song", autorun, frameworks);
+        Fixed("vip-dango-ticket", "VIP Dango Ticket", "Makes Dango Tickets give 100% activation rate to all Dango. Also optionally enables infinite Dango Tickets, all Daily Dango, or customized Hopping Skewer levels.", "VIP Dango Ticket", autorun, frameworks);
         Fixed("auto-likes", "Auto Likes", "Automatically sends likes.", "AutoLikes", autorun, frameworks);
         return (new GameModCatalog([new(game, "Monster Hunter Rise")], mods), handlers);
     }

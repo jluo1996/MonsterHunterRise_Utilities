@@ -16,6 +16,7 @@
     <Compile Include="..\..\src\HuntSmith\Services\AppLog.cs" />
     <Compile Include="..\..\src\HuntSmith\Services\ThemeSettingsStore.cs" />
     <Compile Include="..\..\src\HuntSmith\Services\AppVersionProvider.cs" />
+    <Compile Include="..\..\src\HuntSmith\Services\IUpdateInstallerLauncher.cs" />
     <Compile Include="..\..\src\HuntSmith\Services\*BackupService.cs" />
     <PackageReference Include="log4net" Version="3.6.0" />
     <Compile Include="..\..\src\HuntSmith\ViewModels\*.cs" />

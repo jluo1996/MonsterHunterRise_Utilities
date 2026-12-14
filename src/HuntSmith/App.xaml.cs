@@ -14,8 +14,28 @@ namespace HuntSmith
     public partial class App : Application
     {
         private AppLog? log;
+#if DEBUG
+        private const bool PreviewUpdates = true;
+#else
+        private const bool PreviewUpdates = false;
+#endif
 
         public ThemeManager Theme { get; } = new(new ThemeSettingsStore(ThemeSettingsStore.DefaultPath));
+
+        private readonly System.Net.Http.HttpClient updateHttp = new();
+
+        public UpdateViewModel Updates { get; }
+
+        public App()
+        {
+            ThemeSettingsStore settings = new(ThemeSettingsStore.DefaultPath);
+            Updates = new UpdateViewModel(
+                new Core.Updates.GitHubReleaseClient(updateHttp, PreviewUpdates),
+                new Core.Updates.UpdateDownloader(updateHttp, System.IO.Path.Combine(System.IO.Path.GetTempPath(), "HuntSmithUpdate")),
+                new MsiexecLauncher(),
+                settings.LoadUpdates, settings.SaveUpdates,
+                AppVersionProvider.GetVersion(), Shutdown);
+        }
 
         protected override void OnStartup(StartupEventArgs e)
         {
@@ -38,6 +58,7 @@ namespace HuntSmith
 #endif
                 MainWindow!.Show();
                 ShutdownMode = ShutdownMode.OnMainWindowClose;
+                _ = Updates.CheckOnStartupAsync(force: PreviewUpdates);
             }
             catch (Exception ex)
             {
@@ -93,6 +114,7 @@ namespace HuntSmith
 
         protected override void OnExit(ExitEventArgs e)
         {
+            updateHttp.Dispose();
             log?.Dispose();
             base.OnExit(e);
         }
