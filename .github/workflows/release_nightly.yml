@@ -1,0 +1,45 @@
+name: Release Nightly
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Nightly pre-release tag (must end with -nightly)
+        required: true
+        type: string
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release-nightly
+      cancel-in-progress: false
+    steps:
+      - name: Download installer artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: HuntSmithInstaller
+          path: installer
+
+      - name: Delete existing nightly releases and tags
+        uses: jluo1996/delete-releases-action@v1
+        with:
+          tag-pattern: '*-nightly'
+          keep-latest: '0'
+          remove-tags: 'true'
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create nightly pre-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          mapfile -t files < <(find installer -name '*.msi')
+          gh release create "$TAG" "${files[@]}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --prerelease \
+            --generate-notes

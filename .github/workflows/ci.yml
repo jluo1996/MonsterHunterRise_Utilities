@@ -54,6 +54,15 @@ jobs:
     with:
       version: ${{ needs.version.outputs.major }}.${{ needs.version.outputs.minor }}.${{ needs.version.outputs.build }}
 
+  release-nightly:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [version, validate, installer]
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release_nightly.yml
+    with:
+      tag: v${{ needs.version.outputs.major }}.${{ needs.version.outputs.minor }}.${{ needs.version.outputs.build }}-nightly
+
   ci-result:
     if: always()
     needs: [version, validate, build, installer]
