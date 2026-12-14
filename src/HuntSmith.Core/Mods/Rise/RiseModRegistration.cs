@@ -33,6 +33,7 @@ public static class RiseModRegistration
         Fixed("spirit-birds", "Spirit Birds", "Changes Spiribird behavior.", "Spirit Birds v1.8", autorun, frameworks);
         Fixed("auto-argosy", "Auto Argosy", "Automates Argosy collection.", "Auto Argosy", autorun, frameworks);
         Fixed("auto-cohoot-nest", "Auto Cohoot Nest", "Automates Cohoot nest collection.", "Auto Cohoot Nest", autorun, frameworks);
+        Fixed("item-set-auto-resupply", "Item Set Auto Resupply", "Automatically resupply at the end of a mission according to a preset combination of item sets.", "Item Set Auto Resupply", "reframework", frameworks);
         Fixed("mhr-overlay", "MHR Overlay", "Displays gameplay information in an overlay.", "MHR Overlay v2.7.3", prerequisites: frameworks);
         Add("drop-rates-enhanced", "Drop Rates Enhanced", "Changes drop rates with a choice of variants.", new DropRatesHandler(root));
         Fixed("charm-editor", "Charm Editor", "Adds a charm editor.", "Charm Editor", "reframework/plugins", frameworks);

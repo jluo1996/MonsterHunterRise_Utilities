@@ -46,8 +46,8 @@ public sealed class RiseTests
     public async Task RiseRegistrationAndDeployment()
     {
         (GameModCatalog? catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler>? handlers) = RiseModRegistration.Create(ResourceRoot());
-        Assert.Equal(17, catalog.GetMods("rise").Count);
-        Assert.Equal(17, handlers.Count);
+        Assert.Equal(18, catalog.GetMods("rise").Count);
+        Assert.Equal(18, handlers.Count);
         Assert.Empty(catalog.GetMods("other"));
         Assert.DoesNotContain(("rise", "kill-cam"), handlers.Keys);
         ModItemModel mod = catalog.GetMods("rise")[0];
@@ -86,6 +86,34 @@ public sealed class RiseTests
             Assert.Equal(
                 await File.ReadAllTextAsync(Path.Combine(ResourceRoot(), "VIP Dango Ticket", "VIP_Dango_Ticket.lua")),
                 await File.ReadAllTextAsync(deployedPath));
+        }
+        finally { game.Delete(true); }
+    }
+
+    [Fact]
+    public async Task ItemSetAutoResupplyDeploysToReframework()
+    {
+        (GameModCatalog catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers) = RiseModRegistration.Create(ResourceRoot());
+        ModItemModel mod = Assert.Single(catalog.GetMods("rise"), mod => mod.Id == "item-set-auto-resupply");
+        Assert.Equal("Item Set Auto Resupply", mod.Name);
+        Assert.Equal("Automatically resupply at the end of a mission according to a preset combination of item sets.", mod.Description);
+        Assert.Equal(new[] { "reframework", "reframework-direct2d" }, mod.PrerequisiteIds);
+
+        DirectoryInfo game = Directory.CreateTempSubdirectory();
+        try
+        {
+            ModOperationContext context = new(new GameInstallation("rise", "test", game.FullName), mod);
+            Assert.Equal(ModOperationCode.Succeeded, (await handlers[("rise", mod.Id)].InstallAsync(context, default)).Code);
+            foreach (string relativePath in new[]
+            {
+                Path.Combine("autorun", "itemSetAutoResupply.lua"),
+                Path.Combine("fonts", "NotoSansSC-Regular.otf")
+            })
+            {
+                Assert.Equal(
+                    await File.ReadAllBytesAsync(Path.Combine(ResourceRoot(), "Item Set Auto Resupply", relativePath)),
+                    await File.ReadAllBytesAsync(Path.Combine(game.FullName, "reframework", relativePath)));
+            }
         }
         finally { game.Delete(true); }
     }
