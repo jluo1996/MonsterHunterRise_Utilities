@@ -42,6 +42,7 @@ public static class RiseModRegistration
         Fixed("custom-in-game-mod-menu", "Custom In Game Mod Menu", "Adds an in-game mod menu.", "Custom In Game Mod Menu", autorun, frameworks);
         Fixed("skip-intro-logo", "Skip Intro Logo", "Skips startup logos.", "Skip Intro Logo", autorun, frameworks);
         Fixed("skip-dango-song", "Skip Dango Song", "Skips the Dango song.", "Skip Dango Song", autorun, frameworks);
+        Fixed("vip-dango-ticket", "VIP Dango Ticket", "Makes Dango Tickets give 100% activation rate to all Dango. Also optionally enables infinite Dango Tickets, all Daily Dango, or customized Hopping Skewer levels.", "VIP Dango Ticket", autorun, frameworks);
         Fixed("auto-likes", "Auto Likes", "Automatically sends likes.", "AutoLikes", autorun, frameworks);
         return (new GameModCatalog([new(game, "Monster Hunter Rise")], mods), handlers);
     }
