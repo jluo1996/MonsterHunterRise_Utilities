@@ -32,4 +32,37 @@ public class ThemeSettingsStoreTests
         }
         Assert.Equal(ThemeChoice.System, new ThemeSettingsStore(path).Load());
     }
+
+    [Fact]
+    public void UpdateSettingsDefaultWhenMissingOrCorrupt()
+    {
+        Assert.Equal(new UpdateSettings(false, true), new ThemeSettingsStore(TempPath()).LoadUpdates());
+        string path = TempPath();
+        _ = Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, "not json");
+        Assert.Equal(new UpdateSettings(false, true), new ThemeSettingsStore(path).LoadUpdates());
+    }
+
+    [Fact]
+    public void LegacyThemeOnlyFileKeepsUpdateDefaults()
+    {
+        string path = TempPath();
+        _ = Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, "{\"Theme\":2}");
+        ThemeSettingsStore store = new(path);
+        Assert.Equal(ThemeChoice.Dark, store.Load());
+        Assert.Equal(new UpdateSettings(false, true), store.LoadUpdates());
+    }
+
+    [Fact]
+    public void UpdateSettingsRoundTripAndDoNotEraseTheme()
+    {
+        ThemeSettingsStore store = new(TempPath());
+        store.Save(ThemeChoice.Dark);
+        store.SaveUpdates(new UpdateSettings(true, false));
+        Assert.Equal(new UpdateSettings(true, false), store.LoadUpdates());
+        Assert.Equal(ThemeChoice.Dark, store.Load());
+        store.Save(ThemeChoice.Light);
+        Assert.Equal(new UpdateSettings(true, false), store.LoadUpdates());
+    }
 }

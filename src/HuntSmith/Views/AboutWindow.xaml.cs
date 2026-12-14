@@ -8,6 +8,6 @@ public partial class AboutWindow : Window
     public AboutWindow()
     {
         InitializeComponent();
-        DataContext = new AboutViewModel();
+        DataContext = new AboutViewModel(((App)Application.Current).Updates);
     }
 }

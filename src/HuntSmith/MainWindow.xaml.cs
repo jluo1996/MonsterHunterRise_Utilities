@@ -17,6 +17,8 @@ namespace HuntSmith
         public MainWindow()
         {
             InitializeComponent();
+            UpdateBanner.DataContext = ((App)Application.Current).Updates;
+            SettingsMenu.DataContext = UpdateBanner.DataContext;
             AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(LogButtonClick), true);
             AddHandler(MenuItem.ClickEvent, new RoutedEventHandler(LogMenuClick), true);
         }
@@ -113,6 +115,21 @@ namespace HuntSmith
                 && e.AddedItems[0] is ModItemViewModel row)
             {
                 Model.LogInteraction("Selected mod row", row.Model.Id);
+            }
+        }
+
+        private async void CheckForUpdates(object sender, RoutedEventArgs e)
+        {
+            UpdateViewModel updates = ((App)Application.Current).Updates;
+            if (!updates.CheckNowCommand.CanExecute(null))
+            {
+                return;
+            }
+
+            await updates.CheckNowCommand.ExecuteAsync(null);
+            if (!updates.IsBannerVisible && updates.Status is { } status && IsLoaded)
+            {
+                MessageBox.Show(this, status, "Check for updates", MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
 

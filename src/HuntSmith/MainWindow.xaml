@@ -38,7 +38,14 @@
                         <MenuItem x:Name="ThemeDark" Header="_Dark" IsCheckable="True" Tag="Dark" Click="ThemeClick"/>
                     </MenuItem>
                 </MenuItem>
+                <MenuItem x:Name="SettingsMenu" Header="_Settings">
+                    <MenuItem Header="Include _pre-releases" IsCheckable="True"
+                              IsChecked="{Binding IncludePrerelease, Mode=TwoWay}"/>
+                    <MenuItem Header="Check for updates on _startup" IsCheckable="True"
+                              IsChecked="{Binding CheckOnStartup, Mode=TwoWay}"/>
+                </MenuItem>
                 <MenuItem Header="_Help" SubmenuOpened="HelpOpened">
+                    <MenuItem Header="_Check for updates" Click="CheckForUpdates"/>
                     <MenuItem Header="View _Log" Command="{Binding ViewLogCommand}"/>
                     <Separator/>
                     <MenuItem Header="_About" Click="About" InputGestureText="F1"/>
@@ -46,6 +53,25 @@
             </Menu>
             <TextBlock Text="HuntSmith" FontSize="32"             FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                         <TextBlock Text="MOD MANAGER" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,16"/>
+            <Border x:Name="UpdateBanner" Visibility="{Binding IsBannerVisible, Converter={StaticResource Visible}}"
+                    Background="{DynamicResource BadgeBgBrush}" CornerRadius="6" Padding="12,8" Margin="0,0,0,12">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Content="Update" Command="{Binding UpdateCommand}"/>
+                            <Button Content="Release notes" Command="{Binding OpenReleaseNotesCommand}"/>
+                            <Button Content="Dismiss" Command="{Binding DismissCommand}" Margin="0"/>
+                        </StackPanel>
+                        <TextBlock VerticalAlignment="Center" TextWrapping="Wrap">
+                            <Run Text="HuntSmith"/> <Run Text="{Binding Available.Tag, Mode=OneWay}" FontWeight="SemiBold"/> <Run Text="is available."/>
+                        </TextBlock>
+                    </DockPanel>
+                    <ProgressBar Minimum="0" Maximum="1" Value="{Binding Progress}" Height="6" Margin="0,8,0,0"
+                                 Visibility="{Binding IsBusy, Converter={StaticResource Visible}}"/>
+                    <TextBlock Text="{Binding Status}" Margin="0,6,0,0" Foreground="{DynamicResource TextSecondaryBrush}"
+                               TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
             <DockPanel IsEnabled="{Binding Idle}" Margin="0,0,0,12">
                 <ComboBox DockPanel.Dock="Left" ItemsSource="{Binding Games}" SelectedItem="{Binding SelectedGame}"
                           SelectionChanged="GameSelectionChanged" DropDownOpened="GameListOpened"

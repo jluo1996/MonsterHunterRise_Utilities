@@ -4,9 +4,11 @@ using System.Diagnostics;
 
 namespace HuntSmith.ViewModels;
 
-public partial class AboutViewModel
+public partial class AboutViewModel(UpdateViewModel? updates = null)
 {
-    public const string RepositoryUrl = "https://github.com/jluo1996/MonsterHunterRise_Utilities";
+    public const string RepositoryUrl = "https://github.com/jluo1996/HuntSmith";
+
+    public UpdateViewModel? Updates { get; } = updates;
 
     public string Version { get; } = $"Version: {AppVersionProvider.GetVersion()}";
     public string Repository => RepositoryUrl;
