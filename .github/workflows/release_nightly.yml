@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     concurrency:
       group: release-nightly
       cancel-in-progress: false
@@ -29,17 +30,16 @@ jobs:
           tag-pattern: '*-nightly'
           keep-latest: '0'
           remove-tags: 'true'
+          repository: ${{ github.repository }}
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Create nightly pre-release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ inputs.tag }}
-        run: |
-          mapfile -t files < <(find installer -name '*.msi')
-          gh release create "$TAG" "${files[@]}" \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" \
-            --title "$TAG" \
-            --prerelease \
-            --generate-notes
+      - name: Create release
+        uses: softprops/action-gh-release@v3
+        with:
+            tag_name: ${{ inputs.tag }}
+            generate_release_notes: true
+            name: HuntSmithInstaller
+            files: |
+                **/*.msi
+            prerelease: true
+            make_latest: false
