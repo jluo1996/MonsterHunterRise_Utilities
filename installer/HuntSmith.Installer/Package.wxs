@@ -5,7 +5,7 @@
            UpgradeCode="B7C1E4A2-5D3F-4E8A-9C61-2F0A7D4B8E13"
            Scope="perMachine">
 
-    <Icon Id="HuntSmithIcon" SourceFile="..\..\src\HuntSmith\Assets\favicon.ico" />
+    <Icon Id="HuntSmithIcon" SourceFile="..\..\favicon.ico" />
     <MajorUpgrade DowngradeErrorMessage="A newer version of HuntSmith is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
