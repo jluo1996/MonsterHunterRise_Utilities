@@ -1,5 +1,5 @@
-using System.Net;
 using HuntSmith.Core.Updates;
+using System.Net;
 using Xunit;
 
 namespace HuntSmith.Tests;

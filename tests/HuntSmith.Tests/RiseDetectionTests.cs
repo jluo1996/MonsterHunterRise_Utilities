@@ -84,9 +84,32 @@ public sealed class RiseDetectionTests
             File.WriteAllText(Path.Combine(secondary.FullName, "appmanifest_1446780.acf"),
                 $"\"AppState\" {{ \"installdir\" \"{folder.Replace(@"\", @"\\")}\" }}");
             GameInstallationResolver resolver = new(new Dictionary<string, string> { ["rise"] = "MonsterHunterRise.exe" });
-            RiseSteamInstallationDetector detector = new(() => primary.Parent!.FullName, resolver,
-                NullLogger<RiseSteamInstallationDetector>.Instance);
+            SteamInstallationDetector detector = new(() => primary.Parent!.FullName, resolver, "rise", "1446780",
+                NullLogger<SteamInstallationDetector>.Instance);
             Assert.Equal(found ? game.FullName : null, await detector.FindFolderAsync(default));
+        }
+        finally { root.Delete(recursive: true); }
+    }
+
+    [Fact]
+    public async Task DetectsWorldInSteamLibraryUsingWorldManifestAndExecutable()
+    {
+        DirectoryInfo root = Directory.CreateTempSubdirectory();
+        try
+        {
+            DirectoryInfo steam = Directory.CreateDirectory(Path.Combine(root.FullName, "Steam"));
+            DirectoryInfo apps = Directory.CreateDirectory(Path.Combine(steam.FullName, "steamapps"));
+            DirectoryInfo game = Directory.CreateDirectory(Path.Combine(apps.FullName, "common", "Monster Hunter World"));
+            File.WriteAllText(Path.Combine(game.FullName, "MonsterHunterWorld.exe"), "");
+            File.WriteAllText(Path.Combine(apps.FullName, "appmanifest_582010.acf"),
+                "\"AppState\" { \"installdir\" \"Monster Hunter World\" }");
+            GameInstallationResolver resolver = new(new Dictionary<string, string>
+            {
+                ["world"] = "MonsterHunterWorld.exe"
+            });
+            SteamInstallationDetector detector = new(() => steam.FullName, resolver, "world", "582010",
+                NullLogger<SteamInstallationDetector>.Instance);
+            Assert.Equal(game.FullName, await detector.FindFolderAsync(default));
         }
         finally { root.Delete(recursive: true); }
     }

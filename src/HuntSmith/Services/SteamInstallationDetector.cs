@@ -4,8 +4,8 @@ using System.Text.RegularExpressions;
 
 namespace HuntSmith.Services;
 
-public sealed class RiseSteamInstallationDetector(Func<string?> steamRoot, GameInstallationResolver resolver,
-    ILogger<RiseSteamInstallationDetector> logger) : IGameInstallationDetector
+public sealed class SteamInstallationDetector(Func<string?> steamRoot, GameInstallationResolver resolver,
+    string gameId, string steamAppId, ILogger<SteamInstallationDetector> logger) : IGameInstallationDetector
 {
     public Task<string?> FindFolderAsync(CancellationToken cancellationToken)
     {
@@ -27,7 +27,7 @@ public sealed class RiseSteamInstallationDetector(Func<string?> steamRoot, GameI
         {
             ct.ThrowIfCancellationRequested();
             string apps = Path.Combine(library, "steamapps");
-            string manifest = ReadMetadata(Path.Combine(apps, "appmanifest_1446780.acf"));
+            string manifest = ReadMetadata(Path.Combine(apps, $"appmanifest_{steamAppId}.acf"));
             string? folder = Values(manifest, "installdir").FirstOrDefault();
             if (string.IsNullOrWhiteSpace(folder) || folder is "." or ".." ||
                 folder.EndsWith('.') || folder.EndsWith(' ') ||
@@ -36,7 +36,7 @@ public sealed class RiseSteamInstallationDetector(Func<string?> steamRoot, GameI
                 continue;
             }
 
-            if (resolver.Resolve("rise", Path.Combine(apps, "common", folder)) is { } target)
+            if (resolver.Resolve(gameId, Path.Combine(apps, "common", folder)) is { } target)
             {
                 return target.RootPath;
             }

@@ -80,11 +80,17 @@ namespace HuntSmith
         private void Start()
         {
             string root = System.IO.Path.Combine(AppContext.BaseDirectory, "ModResources", "Rise");
-            (Core.Catalog.GameModCatalog? catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler>? handlers) = Core.Mods.Rise.RiseModRegistration.Create(root);
+            (Core.Catalog.GameModCatalog? catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler>? handlers) =
+                Core.Mods.Rise.RiseModRegistration.Create(root, [new("world", "Monster Hunter: World")]);
             GameInstallationResolver resolver = new(
-                new Dictionary<string, string> { ["rise"] = "MonsterHunterRise.exe" });
-            log = new AppLog(System.IO.Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HuntSmith", "Logs"));
+                new Dictionary<string, string>
+                {
+                    ["rise"] = "MonsterHunterRise.exe",
+                    ["world"] = "MonsterHunterWorld.exe"
+                });
+            string dataRoot = System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HuntSmith");
+            log = new AppLog(System.IO.Path.Combine(dataRoot, "Logs"));
             ModOperationService operations = new(catalog, handlers,
                 log.For<Core.Operations.ModOperationService>(), resolver);
             static string? SteamPath()
@@ -97,12 +103,19 @@ namespace HuntSmith
                 log.For<ViewModels.MainWindowViewModel>(), log.Path,
                 new Dictionary<string, IGameInstallationDetector>
                 {
-                    ["rise"] = new RiseSteamInstallationDetector(SteamPath, resolver, log.For<RiseSteamInstallationDetector>())
+                    ["rise"] = new SteamInstallationDetector(SteamPath, resolver, "rise", "1446780",
+                        log.For<SteamInstallationDetector>()),
+                    ["world"] = new SteamInstallationDetector(SteamPath, resolver, "world", "582010",
+                        log.For<SteamInstallationDetector>())
                 },
                 new Dictionary<string, IGameBackupService>
                 {
-                    ["rise"] = new RiseSteamBackupService(SteamPath, () => resolver.IsGameRunning("rise"))
+                    ["rise"] = new SteamUserdataBackupService(SteamPath,
+                        () => resolver.IsGameRunning("rise"), "Monster Hunter Rise", "1446780"),
+                    ["world"] = new SteamUserdataBackupService(SteamPath,
+                        () => resolver.IsGameRunning("world"), "Monster Hunter: World", "582010", "remote")
                 },
+                backupRoot: System.IO.Path.Combine(dataRoot, "userdata"),
                                     foldersPath: System.IO.Path.Combine(
                                         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HuntSmith", "folders.json"));
             log.Status += (level, message) => Dispatcher.BeginInvoke(() => model.ShowLogStatus(level, message));

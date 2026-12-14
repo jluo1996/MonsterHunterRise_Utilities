@@ -2,7 +2,8 @@ using System.IO;
 
 namespace HuntSmith.Services;
 
-public sealed class RiseSteamBackupService(Func<string?> steamPath, Func<bool> isGameRunning) : IGameBackupService
+public sealed class SteamUserdataBackupService(Func<string?> steamPath, Func<bool> isGameRunning,
+    string gameName, string steamAppId, string? saveSubdirectory = null) : IGameBackupService
 {
     public Task<BackupResult> BackupAsync(string backupRoot, CancellationToken cancellationToken)
     {
@@ -13,7 +14,7 @@ public sealed class RiseSteamBackupService(Func<string?> steamPath, Func<bool> i
     {
         if (isGameRunning())
         {
-            return new("Close Monster Hunter Rise before backing up save data.");
+            return new($"Close {gameName} before backing up save data.");
         }
 
         string? steam = steamPath();
@@ -28,14 +29,32 @@ public sealed class RiseSteamBackupService(Func<string?> steamPath, Func<bool> i
             return new("Steam user data folder not found.");
         }
 
-        DirectoryInfo[] saves = userdata.EnumerateDirectories()
-            .Where(user => user.Name.All(char.IsAsciiDigit))
-            .Where(user => (user.Attributes & FileAttributes.ReparsePoint) == 0)
-            .Select(user => new DirectoryInfo(Path.Combine(user.FullName, "1446780")))
-            .Where(save => save.Exists).ToArray();
-        if (saves.Length == 0)
+        List<(string UserId, DirectoryInfo Save)> saves = [];
+        foreach (DirectoryInfo user in userdata.EnumerateDirectories())
         {
-            return new("No Monster Hunter Rise save data found.");
+            ct.ThrowIfCancellationRequested();
+            if (!user.Name.All(char.IsAsciiDigit) || (user.Attributes & FileAttributes.ReparsePoint) != 0)
+            {
+                continue;
+            }
+
+            DirectoryInfo app = new(Path.Combine(user.FullName, steamAppId));
+            if (!app.Exists)
+            {
+                continue;
+            }
+            Check(app);
+
+            DirectoryInfo save = new(saveSubdirectory is null
+                ? app.FullName : Path.Combine(app.FullName, saveSubdirectory));
+            if (save.Exists)
+            {
+                saves.Add((user.Name, save));
+            }
+        }
+        if (saves.Count == 0)
+        {
+            return new($"No {gameName} save data found.");
         }
 
         string name = $"{DateTime.UtcNow:yyyyMMdd_HHmmss}_{Guid.NewGuid():N}";
@@ -44,15 +63,20 @@ public sealed class RiseSteamBackupService(Func<string?> steamPath, Func<bool> i
         _ = Directory.CreateDirectory(staging);
         try
         {
-            foreach (DirectoryInfo? save in saves)
+            foreach ((string userId, DirectoryInfo save) in saves)
             {
-                Copy(save, Path.Combine(staging, save.Parent!.Name), ct);
+                string destinationPath = Path.Combine(staging, userId);
+                if (saveSubdirectory is not null)
+                {
+                    destinationPath = Path.Combine(destinationPath, saveSubdirectory);
+                }
+                Copy(save, destinationPath, ct);
             }
 
             ct.ThrowIfCancellationRequested();
             if (isGameRunning())
             {
-                return new("Monster Hunter Rise started during backup. Close it and retry.");
+                return new($"{gameName} started during backup. Close it and retry.");
             }
 
             Directory.Move(staging, destination);

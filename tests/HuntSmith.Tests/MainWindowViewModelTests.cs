@@ -27,4 +27,57 @@ public class MainWindowViewModelTests
         Assert.False(row.Selected);
         Assert.False(model.CanWrite);
     }
+
+    [Fact]
+    public async Task GameWithoutModsShowsEmptyStateAndDisablesWrites()
+    {
+        DirectoryInfo root = Directory.CreateTempSubdirectory();
+        try
+        {
+            File.WriteAllText(Path.Combine(root.FullName, "MonsterHunterWorld.exe"), "");
+            GameDefinition world = new("world", "Monster Hunter: World");
+            GameModCatalog catalog = new([world], []);
+            Dictionary<(string, string), IModHandler> handlers = [];
+            GameInstallationResolver resolver = new(new Dictionary<string, string>
+            {
+                ["world"] = "MonsterHunterWorld.exe"
+            });
+            ModOperationService operations = new(catalog, handlers, NullLogger<ModOperationService>.Instance, resolver);
+            MainWindowViewModel model = new(catalog, handlers, operations, resolver, root.FullName,
+                NullLogger<MainWindowViewModel>.Instance, "");
+            await model.SetFolderAsync(root.FullName);
+            Assert.Empty(model.Mods);
+            Assert.Equal("No mods are available for Monster Hunter: World yet.", model.Feedback);
+            Assert.False(model.CanWrite);
+        }
+        finally { root.Delete(recursive: true); }
+    }
+
+    [Fact]
+    public async Task BackupUsesUserdataDirectoryUnderHuntSmithRoot()
+    {
+        GameDefinition world = new("world", "Monster Hunter: World");
+        GameModCatalog catalog = new([world], []);
+        Dictionary<(string, string), IModHandler> handlers = [];
+        GameInstallationResolver resolver = new(new Dictionary<string, string>());
+        ModOperationService operations = new(catalog, handlers, NullLogger<ModOperationService>.Instance, resolver);
+        RecordingBackupService backup = new();
+        MainWindowViewModel model = new(catalog, handlers, operations, resolver, AppContext.BaseDirectory,
+            NullLogger<MainWindowViewModel>.Instance, "",
+            backups: new Dictionary<string, IGameBackupService> { ["world"] = backup });
+        await model.BackupCommand.ExecuteAsync(null);
+        Assert.Equal(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "HuntSmith", "userdata", "world"), backup.BackupRoot);
+    }
+
+    private sealed class RecordingBackupService : IGameBackupService
+    {
+        public string? BackupRoot { get; private set; }
+
+        public Task<BackupResult> BackupAsync(string backupRoot, CancellationToken cancellationToken)
+        {
+            BackupRoot = backupRoot;
+            return Task.FromResult(new BackupResult("No save data."));
+        }
+    }
 }
