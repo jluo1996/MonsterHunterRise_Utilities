@@ -1,6 +1,6 @@
 .vscode/
 **/.vs
-**/.csproj.user
+*.csproj.user
 
 /src/**/obj
 /src/**/bin/
