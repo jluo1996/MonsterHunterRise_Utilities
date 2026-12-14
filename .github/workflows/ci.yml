@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - 'release/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      major: ${{ steps.set-version.outputs.major }}
+      minor: ${{ steps.set-version.outputs.minor }}
+      build: ${{ steps.set-version.outputs.build }}
+      revision: ${{ steps.set-version.outputs.revision }}
+      full: ${{ steps.set-version.outputs.full }}
+    steps:
+      - name: Set version
+        id: set-version
+        run: |
+          major=3
+          minor=0
+          build="$GITHUB_RUN_NUMBER"
+          revision="$GITHUB_RUN_ATTEMPT"
+          {
+            echo "major=$major"
+            echo "minor=$minor"
+            echo "build=$build"
+            echo "revision=$revision"
+            echo "full=$major.$minor.$build.$revision"
+          } >> "$GITHUB_OUTPUT"
+
+  validate:
+    uses: ./.github/workflows/validate_HuntSmith.yml
+
+  build:
+    needs: version
+    uses: ./.github/workflows/build_HuntSmithApp.yml
+    with:
+      version: ${{ needs.version.outputs.full }}
+
+  installer:
+    needs: [version, build]
+    uses: ./.github/workflows/build_HuntSmithinstaller.yml
+    with:
+      version: ${{ needs.version.outputs.major }}.${{ needs.version.outputs.minor }}.${{ needs.version.outputs.build }}
+
+  release-nightly:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [version, validate, installer]
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release_nightly.yml
+    with:
+      tag: v${{ needs.version.outputs.major }}.${{ needs.version.outputs.minor }}.${{ needs.version.outputs.build }}-nightly
+
+  ci-result:
+    if: always()
+    needs: [version, validate, build, installer]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check results
+        run: |
+          echo "version: ${{ needs.version.result }}"
+          echo "validate: ${{ needs.validate.result }}"
+          echo "build: ${{ needs.build.result }}"
+          echo "installer: ${{ needs.installer.result }}"
+          if [ "${{ needs.version.result }}" != "success" ] || [ "${{ needs.validate.result }}" != "success" ] || [ "${{ needs.build.result }}" != "success" ] || [ "${{ needs.installer.result }}" != "success" ]; then exit 1; fi

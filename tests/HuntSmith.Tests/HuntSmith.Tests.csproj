@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <Configurations>Debug;Release;Release_unit</Configurations>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" PrivateAssets="all" />
+    <ProjectReference Include="..\..\src\HuntSmith.Core\HuntSmith.Core.csproj" />
+    <Compile Include="..\..\src\HuntSmith\Services\GameInstallationResolver.cs" />
+    <Compile Include="..\..\src\HuntSmith\Services\*InstallationDetector.cs" />
+    <Compile Include="..\..\src\HuntSmith\Services\AppLog.cs" />
+    <Compile Include="..\..\src\HuntSmith\Services\ThemeSettingsStore.cs" />
+    <Compile Include="..\..\src\HuntSmith\Services\AppVersionProvider.cs" />
+    <Compile Include="..\..\src\HuntSmith\Services\*BackupService.cs" />
+    <PackageReference Include="log4net" Version="3.6.0" />
+    <Compile Include="..\..\src\HuntSmith\ViewModels\*.cs" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+</Project>

@@ -1,18 +1,13 @@
-LogFiles/
 .vscode/
+**/.vs
+**/.csproj.user
 
+/src/**/obj
+/src/**/bin/
 
-dist/
-*.spec
+/tests/**/obj/
+/tests/**/bin/
 
-# Virtual environments
-.venv/
-env/
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-
-# PyInstaller build files
-build/MHR_Util/
-debug_only/
+/installer/HuntSmith.Installer/bin
+/installer/HuntSmith.Installer/obj
+/publish

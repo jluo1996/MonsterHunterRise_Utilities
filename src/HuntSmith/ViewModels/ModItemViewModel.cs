@@ -1,0 +1,45 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using HuntSmith.Core.Catalog;
+using HuntSmith.Core.Mods.Rise;
+using HuntSmith.Core.Operations;
+
+namespace HuntSmith.ViewModels;
+
+public partial class ModItemViewModel(ModItemModel model, IModHandler? handler) : ObservableObject
+{
+    public ModItemModel Model { get; } = model;
+    public object? Options { get; private set; } = handler switch
+    {
+        IConfigurableMod<TeleportOptions> teleport => teleport.CreateDefaults(),
+        IConfigurableMod<DropRatesOptions> dropRates => dropRates.CreateDefaults(),
+        _ => null
+    };
+
+    public bool Configurable => Options is not null;
+    [ObservableProperty] private bool selected;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText))]
+    private ModInstallationStatus status = ModInstallationStatus.Unknown;
+    public string StatusText => Status == ModInstallationStatus.NotInstalled ? "Not installed" : Status.ToString();
+
+    public IReadOnlyList<string> SaveOption(object choice)
+    {
+        object? option = choice switch
+        {
+            string gesture when handler is IConfigurableMod<TeleportOptions> => new TeleportOptions(gesture),
+            DropRateVariant variant when handler is IConfigurableMod<DropRatesOptions> => new DropRatesOptions(variant),
+            _ => null
+        };
+        IReadOnlyList<string> errors = (handler, option) switch
+        {
+            (IConfigurableMod<TeleportOptions> teleport, TeleportOptions value) => teleport.Validate(value),
+            (IConfigurableMod<DropRatesOptions> dropRates, DropRatesOptions value) => dropRates.Validate(value),
+            _ => ["Choose a valid option."]
+        };
+        if (errors.Count == 0)
+        {
+            Options = option;
+        }
+
+        return errors;
+    }
+}

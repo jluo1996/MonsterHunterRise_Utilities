@@ -1,0 +1,11 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <PropertyGroup>
+    <OutputName>HuntSmith-Setup</OutputName>
+    <Platform Condition="'$(Platform)' == ''">x64</Platform>
+    <!-- Folder containing the published app; override with -p:AppPublishDir=... -->
+    <AppPublishDir Condition="'$(AppPublishDir)' == ''">$(MSBuildProjectDirectory)\..\..\publish</AppPublishDir>
+    <!-- MSI uses only the first three fields for upgrades -->
+    <Version Condition="'$(Version)' == ''">3.0.0</Version>
+    <DefineConstants>$(DefineConstants);AppPublishDir=$(AppPublishDir);ProductVersion=$(Version)</DefineConstants>
+  </PropertyGroup>
+</Project>
