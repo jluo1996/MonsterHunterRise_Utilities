@@ -40,15 +40,24 @@ public static class WorldModRegistration
         IModHandler oneTouchGatheringHandler =
             new PayloadHandler([() => FileDeployment.Load(root, "OneTouchGathering", "")]);
 
+        ModItemModel facilityDialoguesSkip = new(game, "facility-dialogues-skip", "Facility Dialogues Skip",
+            "Skips facility dialogues.")
+        {
+            PrerequisiteIds = ["strackers-loader"]
+        };
+        IModHandler facilityDialoguesSkipHandler =
+            new PayloadHandler([() => FileDeployment.Load(root, "Facility Dialogues Skip", "")]);
+
         return (new GameModCatalog([new(game, "Monster Hunter: World")],
-                [loader, seamlessCoop, unlockAllLayeredArmors, customFov, oneTouchGathering]),
+                [loader, seamlessCoop, unlockAllLayeredArmors, customFov, oneTouchGathering, facilityDialoguesSkip]),
             new Dictionary<(string GameId, string ModId), IModHandler>
             {
                 [(game, loader.Id)] = loaderHandler,
                 [(game, seamlessCoop.Id)] = seamlessCoopHandler,
                 [(game, unlockAllLayeredArmors.Id)] = unlockAllLayeredArmorsHandler,
                 [(game, customFov.Id)] = customFovHandler,
-                [(game, oneTouchGathering.Id)] = oneTouchGatheringHandler
+                [(game, oneTouchGathering.Id)] = oneTouchGatheringHandler,
+                [(game, facilityDialoguesSkip.Id)] = facilityDialoguesSkipHandler
             });
     }
 }

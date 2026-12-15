@@ -23,7 +23,7 @@ public sealed class WorldTests
     {
         (GameModCatalog catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers) =
             WorldModRegistration.Create(ResourceRoot());
-        Assert.Equal(5, catalog.GetMods("world").Count);
+        Assert.Equal(6, catalog.GetMods("world").Count);
         ModItemModel mod = catalog.GetMods("world")[0];
         Assert.Equal("strackers-loader", mod.Id);
         Assert.Equal("Stracker's Loader", mod.Name);
@@ -192,6 +192,37 @@ public sealed class WorldTests
                     await File.ReadAllBytesAsync(Path.Combine(ResourceRoot(), "OneTouchGathering", relativePath)),
                     await File.ReadAllBytesAsync(Path.Combine(game.FullName, relativePath)));
             }
+
+            Assert.Equal(ModOperationCode.Succeeded, (await handler.UninstallAsync(context, default)).Code);
+            Assert.Equal(ModInstallationStatus.NotInstalled, await handler.CheckInstallationStatusAsync(context, default));
+            Assert.Empty(game.GetFiles("*", SearchOption.AllDirectories));
+        }
+        finally { game.Delete(true); }
+    }
+
+    [Fact]
+    public async Task FacilityDialoguesSkipRegistrationAndDeployment()
+    {
+        (GameModCatalog catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers) =
+            WorldModRegistration.Create(ResourceRoot());
+        ModItemModel mod = Assert.Single(catalog.GetMods("world"), entry => entry.Id == "facility-dialogues-skip");
+        Assert.Equal("Facility Dialogues Skip", mod.Name);
+        Assert.Equal("Skips facility dialogues.", mod.Description);
+        Assert.Equal(new[] { "strackers-loader" }, mod.PrerequisiteIds);
+
+        DirectoryInfo game = Directory.CreateTempSubdirectory();
+        try
+        {
+            ModOperationContext context = new(new GameInstallation("world", "test", game.FullName), mod);
+            IModHandler handler = handlers[("world", mod.Id)];
+            Assert.Equal(ModInstallationStatus.NotInstalled, await handler.CheckInstallationStatusAsync(context, default));
+            Assert.Equal(ModOperationCode.Succeeded, (await handler.InstallAsync(context, default)).Code);
+            Assert.Equal(ModInstallationStatus.Installed, await handler.CheckInstallationStatusAsync(context, default));
+
+            string relativePath = Path.Combine("nativePC", "plugins", "SmithySkip.dll");
+            Assert.Equal(
+                await File.ReadAllBytesAsync(Path.Combine(ResourceRoot(), "Facility Dialogues Skip", relativePath)),
+                await File.ReadAllBytesAsync(Path.Combine(game.FullName, relativePath)));
 
             Assert.Equal(ModOperationCode.Succeeded, (await handler.UninstallAsync(context, default)).Code);
             Assert.Equal(ModInstallationStatus.NotInstalled, await handler.CheckInstallationStatusAsync(context, default));
