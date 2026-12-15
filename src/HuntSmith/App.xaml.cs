@@ -98,6 +98,7 @@ namespace HuntSmith
                 });
             string dataRoot = System.IO.Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HuntSmith");
+            ThemeSettingsStore settings = new(ThemeSettingsStore.DefaultPath);
             log = new AppLog(System.IO.Path.Combine(dataRoot, "Logs"));
             ModOperationService operations = new(catalog, handlers,
                 log.For<Core.Operations.ModOperationService>(), resolver);
@@ -125,7 +126,8 @@ namespace HuntSmith
                 },
                 backupRoot: System.IO.Path.Combine(dataRoot, "userdata"),
                                     foldersPath: System.IO.Path.Combine(
-                                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HuntSmith", "folders.json"));
+                                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HuntSmith", "folders.json"),
+                settings: settings);
             log.Status += (level, message) => Dispatcher.BeginInvoke(() => model.ShowLogStatus(level, message));
             MainWindow = new MainWindow
             {

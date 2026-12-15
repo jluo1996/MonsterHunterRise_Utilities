@@ -14,6 +14,7 @@ public sealed class ThemeSettingsStore(string path)
         public ThemeChoice Theme { get; set; }
         public bool IncludePrerelease { get; set; }
         public bool CheckOnStartup { get; set; } = true;
+        public string? SelectedGameId { get; set; }
     }
 
     public static string DefaultPath => Path.Combine(
@@ -43,6 +44,18 @@ public sealed class ThemeSettingsStore(string path)
         Settings settings = Read() ?? new Settings();
         settings.IncludePrerelease = updates.IncludePrerelease;
         settings.CheckOnStartup = updates.CheckOnStartup;
+        Write(settings);
+    }
+
+    public string? LoadSelectedGame()
+    {
+        return Read()?.SelectedGameId;
+    }
+
+    public void SaveSelectedGame(string? gameId)
+    {
+        Settings settings = Read() ?? new Settings();
+        settings.SelectedGameId = gameId;
         Write(settings);
     }
 
