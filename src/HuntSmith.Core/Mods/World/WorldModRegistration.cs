@@ -48,8 +48,24 @@ public static class WorldModRegistration
         IModHandler facilityDialoguesSkipHandler =
             new PayloadHandler([() => FileDeployment.Load(root, "Facility Dialogues Skip", "")]);
 
+        ModItemModel bowTeleport = new(game, "bow-teleport", "Bow Teleport (experimental)",
+            "Teleport to targeted monster with bow gesture.")
+        {
+            PrerequisiteIds = ["strackers-loader"]
+        };
+        IModHandler bowTeleportHandler =
+            new PayloadHandler([() => FileDeployment.Load(root, "Bow Teleport", "")]);
+
+        ModItemModel monsterLocationReveal = new(game, "monster-location-reveal", "Monster Location Reveal (experimental)",
+            "Reveal monster locations before finding them.")
+        {
+            PrerequisiteIds = ["strackers-loader"]
+        };
+        IModHandler monsterLocationRevealHandler =
+            new PayloadHandler([() => FileDeployment.Load(root, "Monster Location Reveal", "")]);
+
         return (new GameModCatalog([new(game, "Monster Hunter: World")],
-                [loader, seamlessCoop, unlockAllLayeredArmors, customFov, oneTouchGathering, facilityDialoguesSkip]),
+                [loader, seamlessCoop, unlockAllLayeredArmors, customFov, oneTouchGathering, facilityDialoguesSkip, bowTeleport, monsterLocationReveal]),
             new Dictionary<(string GameId, string ModId), IModHandler>
             {
                 [(game, loader.Id)] = loaderHandler,
@@ -57,7 +73,9 @@ public static class WorldModRegistration
                 [(game, unlockAllLayeredArmors.Id)] = unlockAllLayeredArmorsHandler,
                 [(game, customFov.Id)] = customFovHandler,
                 [(game, oneTouchGathering.Id)] = oneTouchGatheringHandler,
-                [(game, facilityDialoguesSkip.Id)] = facilityDialoguesSkipHandler
+                [(game, facilityDialoguesSkip.Id)] = facilityDialoguesSkipHandler,
+                [(game, bowTeleport.Id)] = bowTeleportHandler,
+                [(game, monsterLocationReveal.Id)] = monsterLocationRevealHandler
             });
     }
 }
