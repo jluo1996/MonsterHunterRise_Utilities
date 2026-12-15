@@ -18,11 +18,19 @@ public static class WorldModRegistration
         ModItemModel seamlessCoop = new(game, "seamless-coop", "Seamless Coop",
             "Keep your party together through quests, Expeditions, story moments, and time back in town.");
         IModHandler seamlessCoopHandler = new PayloadHandler([() => FileDeployment.Load(root, "Seamless Coop", "")]);
-        return (new GameModCatalog([new(game, "Monster Hunter: World")], [loader, seamlessCoop]),
+
+        ModItemModel unlockAllLayeredArmors = new(game, "unlock-all-layered-armors", "Unlock All Layered Armors",
+            "Unlock all layered armors as soon as you unlock the layered armor feature.");
+        IModHandler unlockAllLayeredArmorsHandler =
+            new PayloadHandler([() => FileDeployment.Load(root, "Unlock all layered armors", "")]);
+
+        return (new GameModCatalog([new(game, "Monster Hunter: World")],
+                [loader, seamlessCoop, unlockAllLayeredArmors]),
             new Dictionary<(string GameId, string ModId), IModHandler>
             {
                 [(game, loader.Id)] = loaderHandler,
-                [(game, seamlessCoop.Id)] = seamlessCoopHandler
+                [(game, seamlessCoop.Id)] = seamlessCoopHandler,
+                [(game, unlockAllLayeredArmors.Id)] = unlockAllLayeredArmorsHandler
             });
     }
 }
