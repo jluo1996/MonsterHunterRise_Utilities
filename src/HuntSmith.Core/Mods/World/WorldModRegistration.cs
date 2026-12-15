@@ -11,10 +11,18 @@ public static class WorldModRegistration
     {
         const string game = "world";
         string root = Path.GetFullPath(resourceRoot);
-        ModItemModel mod = new(game, "seamless-coop", "Seamless Coop",
+        ModItemModel loader = new(game, "strackers-loader", "Stracker's Loader",
+            "Restores full nativePC functionality.");
+        IModHandler loaderHandler = new PayloadHandler([() => FileDeployment.Load(root, "Stracker's Loader", "")]);
+
+        ModItemModel seamlessCoop = new(game, "seamless-coop", "Seamless Coop",
             "Keep your party together through quests, Expeditions, story moments, and time back in town.");
-        IModHandler handler = new PayloadHandler([() => FileDeployment.Load(root, "Seamless Coop", "")]);
-        return (new GameModCatalog([new(game, "Monster Hunter: World")], [mod]),
-            new Dictionary<(string GameId, string ModId), IModHandler> { [(game, mod.Id)] = handler });
+        IModHandler seamlessCoopHandler = new PayloadHandler([() => FileDeployment.Load(root, "Seamless Coop", "")]);
+        return (new GameModCatalog([new(game, "Monster Hunter: World")], [loader, seamlessCoop]),
+            new Dictionary<(string GameId, string ModId), IModHandler>
+            {
+                [(game, loader.Id)] = loaderHandler,
+                [(game, seamlessCoop.Id)] = seamlessCoopHandler
+            });
     }
 }

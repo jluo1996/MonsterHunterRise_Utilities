@@ -19,11 +19,52 @@ public sealed class WorldTests
     }
 
     [Fact]
+    public async Task StrackersLoaderRegistrationAndDeployment()
+    {
+        (GameModCatalog catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers) =
+            WorldModRegistration.Create(ResourceRoot());
+        Assert.Equal(2, catalog.GetMods("world").Count);
+        ModItemModel mod = catalog.GetMods("world")[0];
+        Assert.Equal("strackers-loader", mod.Id);
+        Assert.Equal("Stracker's Loader", mod.Name);
+        Assert.Equal("Restores full nativePC functionality.", mod.Description);
+
+        DirectoryInfo game = Directory.CreateTempSubdirectory();
+        try
+        {
+            ModOperationContext context = new(new GameInstallation("world", "test", game.FullName), mod);
+            IModHandler handler = handlers[("world", mod.Id)];
+            Assert.Equal(ModInstallationStatus.NotInstalled, await handler.CheckInstallationStatusAsync(context, default));
+            Assert.Equal(ModOperationCode.Succeeded, (await handler.InstallAsync(context, default)).Code);
+            Assert.Equal(ModInstallationStatus.Installed, await handler.CheckInstallationStatusAsync(context, default));
+
+            foreach (string relativePath in new[]
+            {
+                "dinput8.dll",
+                "loader.dll",
+                "loader-config.json",
+                Path.Combine("nativePC", "plugins", "MonsterLoader.dll"),
+                Path.Combine("nativePC", "plugins", "QuestLoader.dll")
+            })
+            {
+                Assert.Equal(
+                    await File.ReadAllBytesAsync(Path.Combine(ResourceRoot(), "Stracker's Loader", relativePath)),
+                    await File.ReadAllBytesAsync(Path.Combine(game.FullName, relativePath)));
+            }
+
+            Assert.Equal(ModOperationCode.Succeeded, (await handler.UninstallAsync(context, default)).Code);
+            Assert.Equal(ModInstallationStatus.NotInstalled, await handler.CheckInstallationStatusAsync(context, default));
+            Assert.Empty(game.GetFiles("*", SearchOption.AllDirectories));
+        }
+        finally { game.Delete(true); }
+    }
+
+    [Fact]
     public async Task SeamlessCoopRegistrationAndDeployment()
     {
         (GameModCatalog catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers) =
             WorldModRegistration.Create(ResourceRoot());
-        ModItemModel mod = Assert.Single(catalog.GetMods("world"));
+        ModItemModel mod = Assert.Single(catalog.GetMods("world"), entry => entry.Id == "seamless-coop");
         Assert.Equal("Seamless Coop", mod.Name);
         Assert.Equal("Keep your party together through quests, Expeditions, story moments, and time back in town.", mod.Description);
 
