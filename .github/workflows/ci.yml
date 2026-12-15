@@ -7,7 +7,7 @@ on:
       - main
       - 'release/**'
   schedule:
-    - cron: '0 9 * * 1'
+    - cron: '30 9 * * 1'
       timezone: 'America/Los_Angeles'
 
 permissions:
