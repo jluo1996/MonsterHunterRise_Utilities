@@ -24,13 +24,22 @@ public static class WorldModRegistration
         IModHandler unlockAllLayeredArmorsHandler =
             new PayloadHandler([() => FileDeployment.Load(root, "Unlock all layered armors", "")]);
 
+        ModItemModel customFov = new(game, "custom-fov", "Custom FOV",
+            "A plugin that allows you to tweak the FOV (field of view) and other camera settings to your liking.")
+        {
+            PrerequisiteIds = ["strackers-loader"]
+        };
+        IModHandler customFovHandler =
+            new PayloadHandler([() => FileDeployment.Load(root, "Custom FOV", "")]);
+
         return (new GameModCatalog([new(game, "Monster Hunter: World")],
-                [loader, seamlessCoop, unlockAllLayeredArmors]),
+                [loader, seamlessCoop, unlockAllLayeredArmors, customFov]),
             new Dictionary<(string GameId, string ModId), IModHandler>
             {
                 [(game, loader.Id)] = loaderHandler,
                 [(game, seamlessCoop.Id)] = seamlessCoopHandler,
-                [(game, unlockAllLayeredArmors.Id)] = unlockAllLayeredArmorsHandler
+                [(game, unlockAllLayeredArmors.Id)] = unlockAllLayeredArmorsHandler,
+                [(game, customFov.Id)] = customFovHandler
             });
     }
 }
