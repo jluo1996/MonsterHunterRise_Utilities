@@ -32,14 +32,23 @@ public static class WorldModRegistration
         IModHandler customFovHandler =
             new PayloadHandler([() => FileDeployment.Load(root, "Custom FOV", "")]);
 
+        ModItemModel oneTouchGathering = new(game, "one-touch-gathering", "One-Touch Gathering",
+            "A quick touch for supported gathering, mining, carving, and monster tracks. Collects all remaining rewards from the current target through native game routines.")
+        {
+            PrerequisiteIds = ["strackers-loader"]
+        };
+        IModHandler oneTouchGatheringHandler =
+            new PayloadHandler([() => FileDeployment.Load(root, "OneTouchGathering", "")]);
+
         return (new GameModCatalog([new(game, "Monster Hunter: World")],
-                [loader, seamlessCoop, unlockAllLayeredArmors, customFov]),
+                [loader, seamlessCoop, unlockAllLayeredArmors, customFov, oneTouchGathering]),
             new Dictionary<(string GameId, string ModId), IModHandler>
             {
                 [(game, loader.Id)] = loaderHandler,
                 [(game, seamlessCoop.Id)] = seamlessCoopHandler,
                 [(game, unlockAllLayeredArmors.Id)] = unlockAllLayeredArmorsHandler,
-                [(game, customFov.Id)] = customFovHandler
+                [(game, customFov.Id)] = customFovHandler,
+                [(game, oneTouchGathering.Id)] = oneTouchGatheringHandler
             });
     }
 }
