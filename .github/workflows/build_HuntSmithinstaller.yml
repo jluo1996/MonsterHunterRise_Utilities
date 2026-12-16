@@ -24,6 +24,8 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: installer\HuntSmith.Installer\HuntSmith.Installer.wixproj
 
       - name: Download app artifact
         uses: actions/download-artifact@v8
