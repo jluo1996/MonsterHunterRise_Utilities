@@ -101,8 +101,8 @@ public sealed class WorldTests
         (GameModCatalog catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers) =
             WorldModRegistration.Create(ResourceRoot());
         ModItemModel mod = Assert.Single(catalog.GetMods("world"), entry => entry.Id == "unlock-all-layered-armors");
-        Assert.Equal("Unlock All Layered Armors", mod.Name);
-        Assert.Equal("Unlock all layered armors as soon as you unlock the layered armor feature.", mod.Description);
+        Assert.Equal("Unlock All Layered Armors (beta)", mod.Name);
+        Assert.Equal("Unlock all layered armors as soon as you unlock the layered armor feature. NOTE: This requires Iceborne and unlocking the guiding lands.", mod.Description);
         Assert.Empty(mod.PrerequisiteIds);
 
         DirectoryInfo game = Directory.CreateTempSubdirectory();
@@ -237,7 +237,7 @@ public sealed class WorldTests
             WorldModRegistration.Create(ResourceRoot());
         Assert.Equal(8, catalog.GetMods("world").Count);
         ModItemModel mod = Assert.Single(catalog.GetMods("world"), entry => entry.Id == "bow-teleport");
-        Assert.Equal("Bow Teleport (experimental)", mod.Name);
+        Assert.Equal("Bow Teleport", mod.Name);
         Assert.Equal("Teleport to targeted monster with bow gesture.", mod.Description);
         Assert.Equal(new[] { "strackers-loader" }, mod.PrerequisiteIds);
 

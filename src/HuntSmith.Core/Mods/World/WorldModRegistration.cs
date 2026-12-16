@@ -19,7 +19,7 @@ public static class WorldModRegistration
             "Keep your party together through quests, Expeditions, story moments, and time back in town.");
         IModHandler seamlessCoopHandler = new PayloadHandler([() => FileDeployment.Load(root, "Seamless Coop", "")]);
 
-        ModItemModel unlockAllLayeredArmors = new(game, "unlock-all-layered-armors", "Unlock All Layered Armors",
+        ModItemModel unlockAllLayeredArmors = new(game, "unlock-all-layered-armors", "Unlock All Layered Armors (beta)",
             "Unlock all layered armors as soon as you unlock the layered armor feature. NOTE: This requires Iceborne and unlocking the guiding lands.");
         IModHandler unlockAllLayeredArmorsHandler =
             new PayloadHandler([() => FileDeployment.Load(root, "Unlock all layered armors", "")]);
@@ -45,7 +45,7 @@ public static class WorldModRegistration
         IModHandler facilityDialoguesSkipHandler =
             new PayloadHandler([() => FileDeployment.Load(root, "Facility Dialogues Skip", "")]);
 
-        ModItemModel bowTeleport = new(game, "bow-teleport", "Bow Teleport (experimental)",
+        ModItemModel bowTeleport = new(game, "bow-teleport", "Bow Teleport",
             "Teleport to targeted monster with bow gesture.")
         {
             PrerequisiteIds = ["strackers-loader"]
@@ -53,7 +53,7 @@ public static class WorldModRegistration
         IModHandler bowTeleportHandler =
             new PayloadHandler([() => FileDeployment.Load(root, "Bow Teleport", "")]);
 
-        ModItemModel monsterLocationReveal = new(game, "monster-location-reveal", "Monster Location Reveal (experimental)",
+        ModItemModel monsterLocationReveal = new(game, "monster-location-reveal", "Monster Location Reveal",
             "Reveal monster locations before finding them.")
         {
             PrerequisiteIds = ["strackers-loader"]
