@@ -7,9 +7,27 @@ on:
         description: Installer version to apply to the MSI
         required: true
         type: string
+  workflow_dispatch:
+    inputs:
+      app_version:
+        description: Full app version to build
+        required: true
+        type: string
+      version:
+        description: Installer version to apply to the MSI
+        required: true
+        type: string
 
 jobs:
+  build-app:
+    if: github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/build_HuntSmithApp.yml
+    with:
+      version: ${{ inputs.app_version }}
+
   installer:
+    needs: build-app
+    if: always() && (github.event_name != 'workflow_dispatch' || needs.build-app.result == 'success')
     runs-on: windows-latest
     permissions:
       contents: read
