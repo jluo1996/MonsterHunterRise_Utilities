@@ -127,14 +127,14 @@ public sealed class WorldTests
     }
 
     [Fact]
-    public async Task CustomFovRegistrationAndDeployment()
+    public async Task CameraDistanceChangeRegistrationAndDeployment()
     {
         (GameModCatalog catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers) =
             WorldModRegistration.Create(ResourceRoot());
-        ModItemModel mod = Assert.Single(catalog.GetMods("world"), entry => entry.Id == "custom-fov");
-        Assert.Equal("Custom FOV", mod.Name);
-        Assert.Equal("A plugin that allows you to tweak the FOV (field of view) and other camera settings to your liking.", mod.Description);
-        Assert.Equal(new[] { "strackers-loader" }, mod.PrerequisiteIds);
+        ModItemModel mod = Assert.Single(catalog.GetMods("world"), entry => entry.Id == "camera-distance-change");
+        Assert.Equal("Camera Distance Change", mod.Name);
+        Assert.Equal("Changes FOV. NOTE: MUST CHANGE CAMERA DISTANCE TO CLOSE.", mod.Description);
+        Assert.Empty(mod.PrerequisiteIds);
 
         DirectoryInfo game = Directory.CreateTempSubdirectory();
         try
@@ -147,12 +147,11 @@ public sealed class WorldTests
 
             foreach (string relativePath in new[]
             {
-                Path.Combine("nativePC", "plugins", "CustomFOV.dll"),
-                Path.Combine("nativePC", "plugins", "CustomFOV.toml")
+                Path.Combine("nativePC", "common", "camera", "setting_basic.cms")
             })
             {
                 Assert.Equal(
-                    await File.ReadAllBytesAsync(Path.Combine(ResourceRoot(), "Custom FOV", relativePath)),
+                    await File.ReadAllBytesAsync(Path.Combine(ResourceRoot(), "Camera Distance change", relativePath)),
                     await File.ReadAllBytesAsync(Path.Combine(game.FullName, relativePath)));
             }
 

@@ -20,17 +20,14 @@ public static class WorldModRegistration
         IModHandler seamlessCoopHandler = new PayloadHandler([() => FileDeployment.Load(root, "Seamless Coop", "")]);
 
         ModItemModel unlockAllLayeredArmors = new(game, "unlock-all-layered-armors", "Unlock All Layered Armors",
-            "Unlock all layered armors as soon as you unlock the layered armor feature.");
+            "Unlock all layered armors as soon as you unlock the layered armor feature. NOTE: This requires Iceborne and unlocking the guiding lands.");
         IModHandler unlockAllLayeredArmorsHandler =
             new PayloadHandler([() => FileDeployment.Load(root, "Unlock all layered armors", "")]);
 
-        ModItemModel customFov = new(game, "custom-fov", "Custom FOV",
-            "A plugin that allows you to tweak the FOV (field of view) and other camera settings to your liking.")
-        {
-            PrerequisiteIds = ["strackers-loader"]
-        };
-        IModHandler customFovHandler =
-            new PayloadHandler([() => FileDeployment.Load(root, "Custom FOV", "")]);
+        ModItemModel cameraDistanceChange = new(game, "camera-distance-change", "Camera Distance Change",
+            "Changes FOV. NOTE: MUST CHANGE CAMERA DISTANCE TO CLOSE.");
+        IModHandler cameraDistanceChangeHandler =
+            new PayloadHandler([() => FileDeployment.Load(root, "Camera Distance change", "")]);
 
         ModItemModel oneTouchGathering = new(game, "one-touch-gathering", "One-Touch Gathering",
             "A quick touch for supported gathering, mining, carving, and monster tracks. Collects all remaining rewards from the current target through native game routines.")
@@ -65,13 +62,13 @@ public static class WorldModRegistration
             new PayloadHandler([() => FileDeployment.Load(root, "Monster Location Reveal", "")]);
 
         return (new GameModCatalog([new(game, "Monster Hunter: World")],
-                [loader, seamlessCoop, unlockAllLayeredArmors, customFov, oneTouchGathering, facilityDialoguesSkip, bowTeleport, monsterLocationReveal]),
+                [loader, seamlessCoop, unlockAllLayeredArmors, cameraDistanceChange, oneTouchGathering, facilityDialoguesSkip, bowTeleport, monsterLocationReveal]),
             new Dictionary<(string GameId, string ModId), IModHandler>
             {
                 [(game, loader.Id)] = loaderHandler,
                 [(game, seamlessCoop.Id)] = seamlessCoopHandler,
                 [(game, unlockAllLayeredArmors.Id)] = unlockAllLayeredArmorsHandler,
-                [(game, customFov.Id)] = customFovHandler,
+                [(game, cameraDistanceChange.Id)] = cameraDistanceChangeHandler,
                 [(game, oneTouchGathering.Id)] = oneTouchGatheringHandler,
                 [(game, facilityDialoguesSkip.Id)] = facilityDialoguesSkipHandler,
                 [(game, bowTeleport.Id)] = bowTeleportHandler,
