@@ -11,10 +11,68 @@ public static class WorldModRegistration
     {
         const string game = "world";
         string root = Path.GetFullPath(resourceRoot);
-        ModItemModel mod = new(game, "seamless-coop", "Seamless Coop",
+        ModItemModel loader = new(game, "strackers-loader", "Stracker's Loader",
+            "Restores full nativePC functionality.");
+        IModHandler loaderHandler = new PayloadHandler([() => FileDeployment.Load(root, "Stracker's Loader", "")]);
+
+        ModItemModel seamlessCoop = new(game, "seamless-coop", "Seamless Coop",
             "Keep your party together through quests, Expeditions, story moments, and time back in town.");
-        IModHandler handler = new PayloadHandler([() => FileDeployment.Load(root, "Seamless Coop", "")]);
-        return (new GameModCatalog([new(game, "Monster Hunter: World")], [mod]),
-            new Dictionary<(string GameId, string ModId), IModHandler> { [(game, mod.Id)] = handler });
+        IModHandler seamlessCoopHandler = new PayloadHandler([() => FileDeployment.Load(root, "Seamless Coop", "")]);
+
+        ModItemModel unlockAllLayeredArmors = new(game, "unlock-all-layered-armors", "Unlock All Layered Armors (beta)",
+            "Unlock all layered armors as soon as you unlock the layered armor feature. NOTE: This requires Iceborne and unlocking the guiding lands.");
+        IModHandler unlockAllLayeredArmorsHandler =
+            new PayloadHandler([() => FileDeployment.Load(root, "Unlock all layered armors", "")]);
+
+        ModItemModel cameraDistanceChange = new(game, "camera-distance-change", "Camera Distance Change",
+            "Changes FOV. NOTE: MUST CHANGE CAMERA DISTANCE TO CLOSE.");
+        IModHandler cameraDistanceChangeHandler =
+            new PayloadHandler([() => FileDeployment.Load(root, "Camera Distance change", "")]);
+
+        ModItemModel oneTouchGathering = new(game, "one-touch-gathering", "One-Touch Gathering",
+            "A quick touch for supported gathering, mining, carving, and monster tracks. Collects all remaining rewards from the current target through native game routines.")
+        {
+            PrerequisiteIds = ["strackers-loader"]
+        };
+        IModHandler oneTouchGatheringHandler =
+            new PayloadHandler([() => FileDeployment.Load(root, "OneTouchGathering", "")]);
+
+        ModItemModel facilityDialoguesSkip = new(game, "facility-dialogues-skip", "Facility Dialogues Skip",
+            "Skips facility dialogues.")
+        {
+            PrerequisiteIds = ["strackers-loader"]
+        };
+        IModHandler facilityDialoguesSkipHandler =
+            new PayloadHandler([() => FileDeployment.Load(root, "Facility Dialogues Skip", "")]);
+
+        ModItemModel bowTeleport = new(game, "bow-teleport", "Bow Teleport",
+            "Teleport to targeted monster with bow gesture.")
+        {
+            PrerequisiteIds = ["strackers-loader"]
+        };
+        IModHandler bowTeleportHandler =
+            new PayloadHandler([() => FileDeployment.Load(root, "Bow Teleport", "")]);
+
+        ModItemModel monsterLocationReveal = new(game, "monster-location-reveal", "Monster Location Reveal",
+            "Reveal monster locations before finding them.")
+        {
+            PrerequisiteIds = ["strackers-loader"]
+        };
+        IModHandler monsterLocationRevealHandler =
+            new PayloadHandler([() => FileDeployment.Load(root, "Monster Location Reveal", "")]);
+
+        return (new GameModCatalog([new(game, "Monster Hunter: World")],
+                [loader, seamlessCoop, unlockAllLayeredArmors, cameraDistanceChange, oneTouchGathering, facilityDialoguesSkip, bowTeleport, monsterLocationReveal]),
+            new Dictionary<(string GameId, string ModId), IModHandler>
+            {
+                [(game, loader.Id)] = loaderHandler,
+                [(game, seamlessCoop.Id)] = seamlessCoopHandler,
+                [(game, unlockAllLayeredArmors.Id)] = unlockAllLayeredArmorsHandler,
+                [(game, cameraDistanceChange.Id)] = cameraDistanceChangeHandler,
+                [(game, oneTouchGathering.Id)] = oneTouchGatheringHandler,
+                [(game, facilityDialoguesSkip.Id)] = facilityDialoguesSkipHandler,
+                [(game, bowTeleport.Id)] = bowTeleportHandler,
+                [(game, monsterLocationReveal.Id)] = monsterLocationRevealHandler
+            });
     }
 }

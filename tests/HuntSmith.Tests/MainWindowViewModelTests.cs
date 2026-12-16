@@ -29,6 +29,26 @@ public class MainWindowViewModelTests
     }
 
     [Fact]
+    public void RestoresAndPersistsSelectedGame()
+    {
+        GameDefinition rise = new("rise", "Rise");
+        GameDefinition world = new("world", "World");
+        GameModCatalog catalog = new([rise, world], []);
+        Dictionary<(string, string), IModHandler> handlers = [];
+        GameInstallationResolver resolver = new(new Dictionary<string, string>());
+        ModOperationService operations = new(catalog, handlers, NullLogger<ModOperationService>.Instance, resolver);
+        ThemeSettingsStore settings = new(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "settings.json"));
+        settings.SaveSelectedGame("world");
+
+        MainWindowViewModel model = new(catalog, handlers, operations, resolver, AppContext.BaseDirectory,
+            NullLogger<MainWindowViewModel>.Instance, "", settings: settings);
+
+        Assert.Same(world, model.SelectedGame);
+        model.SelectedGame = rise;
+        Assert.Equal("rise", settings.LoadSelectedGame());
+    }
+
+    [Fact]
     public async Task GameWithoutModsShowsEmptyStateAndDisablesWrites()
     {
         DirectoryInfo root = Directory.CreateTempSubdirectory();

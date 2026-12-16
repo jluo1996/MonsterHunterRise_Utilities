@@ -65,4 +65,17 @@ public class ThemeSettingsStoreTests
         store.Save(ThemeChoice.Light);
         Assert.Equal(new UpdateSettings(true, false), store.LoadUpdates());
     }
+
+    [Fact]
+    public void SelectedGameRoundTripAndDoesNotEraseOtherSettings()
+    {
+        ThemeSettingsStore store = new(TempPath());
+        store.Save(ThemeChoice.Dark);
+        store.SaveUpdates(new UpdateSettings(true, false));
+        store.SaveSelectedGame("world");
+
+        Assert.Equal("world", store.LoadSelectedGame());
+        Assert.Equal(ThemeChoice.Dark, store.Load());
+        Assert.Equal(new UpdateSettings(true, false), store.LoadUpdates());
+    }
 }

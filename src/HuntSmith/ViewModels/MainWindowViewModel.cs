@@ -23,6 +23,7 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly IReadOnlyDictionary<string, IGameBackupService> backups;
     private readonly string backupRoot;
     private readonly string? foldersPath;
+    private readonly ThemeSettingsStore? settings;
     private int targetRevision;
     private readonly string logPath;
     private readonly Dictionary<string, string> folders = [];
@@ -34,8 +35,9 @@ public partial class MainWindowViewModel : ObservableObject
         ILogger<MainWindowViewModel> logger, string logPath,
         IReadOnlyDictionary<string, IGameInstallationDetector>? detectors = null,
         IReadOnlyDictionary<string, IGameBackupService>? backups = null, string? backupRoot = null,
-                string? foldersPath = null)
+                string? foldersPath = null, ThemeSettingsStore? settings = null)
     {
+        this.settings = settings;
         this.foldersPath = foldersPath;
         if (foldersPath is not null)
         {
@@ -66,7 +68,8 @@ public partial class MainWindowViewModel : ObservableObject
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HuntSmith", "userdata");
         this.logPath = logPath;
         GestureFile = Path.Combine(resourceRoot, "GestureLUT.data");
-        SelectedGame = Games.FirstOrDefault();
+        string? selectedGameId = settings?.LoadSelectedGame();
+        SelectedGame = Games.FirstOrDefault(game => game.Id == selectedGameId) ?? Games.FirstOrDefault();
     }
 
     public string GestureFile { get; }
@@ -88,6 +91,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     partial void OnSelectedGameChanged(GameDefinition? value)
     {
+        settings?.SaveSelectedGame(value?.Id);
         OnPropertyChanged(nameof(CanDetectFolder));
         OnPropertyChanged(nameof(CanBackup));
         _ = SetFolderAsync(value is not null ? folders.GetValueOrDefault(value.Id) : null);
