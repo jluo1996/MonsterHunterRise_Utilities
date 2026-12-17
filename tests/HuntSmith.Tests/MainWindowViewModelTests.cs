@@ -17,7 +17,7 @@ public class MainWindowViewModelTests
             Details = "Longer explanation.",
             PrerequisiteIds = ["framework"]
         };
-        ModItemModel second = new("rise", "second", "Second", "");
+        ModItemModel second = new("rise", "second", "Second", "") { Version = "2.0" };
         GameModCatalog catalog = new([rise], [framework, first, second]);
         Dictionary<(string, string), IModHandler> handlers = [];
         GameInstallationResolver resolver = new(new Dictionary<string, string>());
@@ -30,7 +30,8 @@ public class MainWindowViewModelTests
         Assert.Equal(["Framework"], firstRow.Requirements);
         Assert.Equal("Longer explanation.", firstRow.Model.Details);
         Assert.True(firstRow.HasAdditionalInfo);
-        Assert.False(secondRow.HasAdditionalInfo);
+        Assert.True(secondRow.HasAdditionalInfo);
+        Assert.Equal("Version 2.0", secondRow.VersionText);
 
         firstRow.IsDetailsExpanded = true;
         firstRow.Selected = true;

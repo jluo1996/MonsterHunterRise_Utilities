@@ -31,4 +31,13 @@ public class CatalogTests
         _ = Assert.Throws<ArgumentException>(() => new GameModCatalog([Rise], [First, First]));
         _ = Assert.Throws<ArgumentException>(() => new GameModCatalog([Rise], [Second]));
     }
+
+    [Theory]
+    [InlineData("1.0", "1.0.0", 0)]
+    [InlineData("1.7.0.1", "1.7.0.0", 1)]
+    [InlineData("1.2", "1.10", -1)]
+    public void ModVersionsCompareNumericComponents(string left, string right, int expected)
+    {
+        Assert.Equal(expected, Math.Sign(ModVersion.Compare(left, right)));
+    }
 }

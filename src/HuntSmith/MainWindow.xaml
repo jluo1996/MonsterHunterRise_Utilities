@@ -114,7 +114,7 @@
                                           Visibility="{Binding HasAdditionalInfo, Converter={StaticResource Visible}}"
                                           AutomationProperties.Name="Toggle mod requirements and details"
                                           VerticalAlignment="Center"/>
-                            <Border Grid.Row="0" Grid.Column="4" Width="112" CornerRadius="8" Padding="8,4"
+                            <Border Grid.Row="0" Grid.Column="4" Width="128" CornerRadius="8" Padding="8,4"
                                     Margin="8,0,0,0" VerticalAlignment="Center">
                                 <Border.Style>
                                     <Style TargetType="Border">
@@ -124,6 +124,18 @@
                                                 <Setter Property="Background" Value="{DynamicResource InstalledStatusBgBrush}"/>
                                             </DataTrigger>
                                             <DataTrigger Binding="{Binding Status}" Value="Unknown">
+                                                <Setter Property="Background" Value="{DynamicResource UnknownStatusBgBrush}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="UpdateAvailable">
+                                                <Setter Property="Background" Value="{DynamicResource WarnBannerBrush}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="Modified">
+                                                <Setter Property="Background" Value="{DynamicResource WarnBannerBrush}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="Legacy">
+                                                <Setter Property="Background" Value="{DynamicResource UnknownStatusBgBrush}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="NewerVersion">
                                                 <Setter Property="Background" Value="{DynamicResource UnknownStatusBgBrush}"/>
                                             </DataTrigger>
                                         </Style.Triggers>
@@ -139,6 +151,12 @@
                                                 <DataTrigger Binding="{Binding Status}" Value="Unknown">
                                                     <Setter Property="Foreground" Value="{DynamicResource UnknownStatusTextBrush}"/>
                                                 </DataTrigger>
+                                                <DataTrigger Binding="{Binding Status}" Value="UpdateAvailable">
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Status}" Value="Modified">
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                                                </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </TextBlock.Style>
@@ -146,6 +164,7 @@
                             </Border>
                             <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" Margin="0,8,0,0"
                                         Visibility="{Binding IsDetailsExpanded, Converter={StaticResource Visible}}">
+                                <TextBlock Text="{Binding VersionText}" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                 <StackPanel Visibility="{Binding HasRequirements, Converter={StaticResource Visible}}">
                                     <TextBlock Text="Requirements" FontWeight="SemiBold"/>
                                     <ItemsControl ItemsSource="{Binding Requirements}">
@@ -172,7 +191,7 @@
         <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,12,0,0" IsEnabled="{Binding Idle}">
             <Button Content="Select all" Command="{Binding SelectAllCommand}"/>
             <Button Content="Refresh" Command="{Binding RefreshCommand}"/>
-            <Button Content="Install selected" Command="{Binding InstallCommand}" IsEnabled="{Binding CanWrite}"/>
+            <Button Content="Install / update selected" Command="{Binding InstallCommand}" IsEnabled="{Binding CanWrite}"/>
             <Button Content="Uninstall selected" Click="Uninstall" IsEnabled="{Binding CanWrite}"/>
         </StackPanel>
         <StackPanel Grid.Row="3" Margin="0,12,0,0">

@@ -7,16 +7,22 @@ namespace HuntSmith.Core.Mods.World;
 public static class WorldModRegistration
 {
     public static (GameModCatalog Catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> Handlers)
-        Create(string resourceRoot)
+        Create(string resourceRoot, ModInstallStateStore? stateStore = null)
     {
         const string game = "world";
         string root = Path.GetFullPath(resourceRoot);
-        ModItemModel loader = new(game, "strackers-loader", "Stracker's Loader",
-            "Restores full nativePC functionality.");
-        IModHandler loaderHandler = new PayloadHandler([() => FileDeployment.Load(root, "Stracker's Loader", "")]);
+        ModVersionManifest versions = ModVersionManifest.Load(root);
+        ModItemModel CreateMod(string id, string name, string description)
+        {
+            return new(game, id, name, description) { Version = versions.GetVersion(id) };
+        }
 
-        ModItemModel seamlessCoop = new(game, "seamless-coop", "Seamless Coop",
-            "Keep your party together through quests, Expeditions, story moments, and time back in town.")
+        ModItemModel loader = CreateMod("strackers-loader", "Stracker's Loader",
+            "Restores full nativePC functionality.");
+        IModHandler loaderHandler = new PayloadHandler([() => FileDeployment.Load(root, "Stracker's Loader", "")], stateStore);
+
+        ModItemModel seamlessCoop = CreateMod("seamless-coop", "Seamless Coop",
+            "Keep your party together through quests, Expeditions, story moments, and time back in town.") with
         {
             Details = "Joining\n" +
                 "Join automatically. A friend posts a quest, Investigation or Expedition, and you come along. The Guiding Lands too.\n" +
@@ -40,60 +46,60 @@ public static class WorldModRegistration
                 "Steam Cloud stays in sync, with no conflict after a quest.\n\n" +
                 "A small panel keeps everyone informed. Who has the mod, what the party is doing, and the settings, in nine languages, following the one Steam runs the game in."
         };
-        IModHandler seamlessCoopHandler = new PayloadHandler([() => FileDeployment.Load(root, "Seamless Coop", "")]);
+        IModHandler seamlessCoopHandler = new PayloadHandler([() => FileDeployment.Load(root, "Seamless Coop", "")], stateStore);
 
-        ModItemModel unlockAllLayeredArmors = new(game, "unlock-all-layered-armors", "Unlock All Layered Armors (beta)",
+        ModItemModel unlockAllLayeredArmors = CreateMod("unlock-all-layered-armors", "Unlock All Layered Armors (beta)",
             "Unlock all layered armors as soon as you unlock the layered armor feature. NOTE: This requires Iceborne and unlocking the guiding lands.");
         IModHandler unlockAllLayeredArmorsHandler =
-            new PayloadHandler([() => FileDeployment.Load(root, "Unlock all layered armors", "")]);
+            new PayloadHandler([() => FileDeployment.Load(root, "Unlock all layered armors", "")], stateStore);
 
-        ModItemModel cameraDistanceChange = new(game, "camera-distance-change", "Camera Distance Change",
-            "Changes FOV.")
+        ModItemModel cameraDistanceChange = CreateMod("camera-distance-change", "Camera Distance Change",
+            "Changes FOV.") with
         {
             Details = "NOTE: MUST CHANGE CAMERA DISTANCE TO CLOSE.",
             PrerequisiteIds = ["strackers-loader"]
         };
         IModHandler cameraDistanceChangeHandler =
-            new PayloadHandler([() => FileDeployment.Load(root, "Camera Distance change", "")]);
+            new PayloadHandler([() => FileDeployment.Load(root, "Camera Distance change", "")], stateStore);
 
-        ModItemModel oneTouchGathering = new(game, "one-touch-gathering", "One-Touch Gathering",
-            "A quick touch for supported gathering, mining, carving, and monster tracks. Collects all remaining rewards from the current target through native game routines.")
+        ModItemModel oneTouchGathering = CreateMod("one-touch-gathering", "One-Touch Gathering",
+            "A quick touch for supported gathering, mining, carving, and monster tracks. Collects all remaining rewards from the current target through native game routines.") with
         {
             Details = "A single interaction collects the remaining rewards from the current gathering point, mining outcrop, monster corpse, severed tail, or supported environmental remains. Long monster-track collection animations are also shortened.\n\n" +
                 "Rewards follow the game’s native collection routines. The mod does not multiply a single reward, change drop rates, or automatically collect nearby objects.",
             PrerequisiteIds = ["strackers-loader"]
         };
         IModHandler oneTouchGatheringHandler =
-            new PayloadHandler([() => FileDeployment.Load(root, "OneTouchGathering", "")]);
+            new PayloadHandler([() => FileDeployment.Load(root, "OneTouchGathering", "")], stateStore);
 
-        ModItemModel facilityDialoguesSkip = new(game, "facility-dialogues-skip", "Facility Dialogues Skip",
-            "Skips facility dialogues.")
+        ModItemModel facilityDialoguesSkip = CreateMod("facility-dialogues-skip", "Facility Dialogues Skip",
+            "Skips facility dialogues.") with
         {
             Details = "This mod just skips annoying facility dialogues and opens the menu. Works with vendors (provision and weapon), resource center, botanical research, ecological research, smithy and melder.\n\n" +
                 "The mod should only skip chit-chat and keep quest and tutorial lines.",
             PrerequisiteIds = ["strackers-loader"]
         };
         IModHandler facilityDialoguesSkipHandler =
-            new PayloadHandler([() => FileDeployment.Load(root, "Facility Dialogues Skip", "")]);
+            new PayloadHandler([() => FileDeployment.Load(root, "Facility Dialogues Skip", "")], stateStore);
 
-        ModItemModel bowTeleport = new(game, "bow-teleport", "Bow Teleport",
-            "Teleport to targeted monster with bow gesture.")
+        ModItemModel bowTeleport = CreateMod("bow-teleport", "Bow Teleport",
+            "Teleport to targeted monster with bow gesture.") with
         {
             PrerequisiteIds = ["strackers-loader"]
         };
         IModHandler bowTeleportHandler =
-            new PayloadHandler([() => FileDeployment.Load(root, "Bow Teleport", "")]);
+            new PayloadHandler([() => FileDeployment.Load(root, "Bow Teleport", "")], stateStore);
 
-        ModItemModel monsterLocationReveal = new(game, "monster-location-reveal", "Monster Location Reveal",
-            "Reveal monster locations before finding them.")
+        ModItemModel monsterLocationReveal = CreateMod("monster-location-reveal", "Monster Location Reveal",
+            "Reveal monster locations before finding them.") with
         {
             PrerequisiteIds = ["strackers-loader"]
         };
         IModHandler monsterLocationRevealHandler =
-            new PayloadHandler([() => FileDeployment.Load(root, "Monster Location Reveal", "")]);
+            new PayloadHandler([() => FileDeployment.Load(root, "Monster Location Reveal", "")], stateStore);
 
-        ModItemModel animationSkip = new(game, "animation-skip", "Animation Skip",
-            "Skips animations between menus, before and after loading screens, when choosing a quest, etc.")
+        ModItemModel animationSkip = CreateMod("animation-skip", "Animation Skip",
+            "Skips animations between menus, before and after loading screens, when choosing a quest, etc.") with
         {
             Details = "What it changes:\n" +
                 "- Opening and closing of every game screen: Start menu, item box, smithy, quest board, canteen, dialogs, notices, title and logo screens.\n" +
@@ -113,10 +119,10 @@ public static class WorldModRegistration
             PrerequisiteIds = ["strackers-loader"]
         };
         IModHandler animationSkipHandler =
-            new PayloadHandler([() => FileDeployment.Load(root, "AnimationSkip", "")]);
+            new PayloadHandler([() => FileDeployment.Load(root, "AnimationSkip", "")], stateStore);
 
-        ModItemModel fastReturn = new(game, "fast-return", "Fast Return",
-            "Skip the quest return timer.")
+        ModItemModel fastReturn = CreateMod("fast-return", "Fast Return",
+            "Skip the quest return timer.") with
         {
             Details = "This mod allows you to skip the quest return/wait timer when the result state is active.\n\n" +
                 "Controls:\n" +
@@ -133,8 +139,9 @@ public static class WorldModRegistration
             PrerequisiteIds = ["strackers-loader"]
         };
         IModHandler fastReturnHandler =
-            new PayloadHandler([() => FileDeployment.Load(root, "FastResult", "")]);
+            new PayloadHandler([() => FileDeployment.Load(root, "FastResult", "")], stateStore);
 
+        versions.ValidateAllUsed();
         return (new GameModCatalog([new(game, "Monster Hunter: World")],
                 [loader, seamlessCoop, unlockAllLayeredArmors, cameraDistanceChange, oneTouchGathering, facilityDialoguesSkip, bowTeleport, monsterLocationReveal, animationSkip, fastReturn]),
             new Dictionary<(string GameId, string ModId), IModHandler>

@@ -1,6 +1,10 @@
 using HuntSmith.Core.Catalog;
+using HuntSmith.Core.Mods.Deployment;
 using HuntSmith.Core.Mods.Rise;
 using HuntSmith.Core.Operations;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 using Xunit;
 
 namespace HuntSmith.Tests;
@@ -62,10 +66,93 @@ public sealed class RiseTests
             Assert.Equal(ModOperationCode.Succeeded, (await handler.UninstallAsync(context, default)).Code);
             Assert.Equal(ModInstallationStatus.NotInstalled, await handler.CheckInstallationStatusAsync(context, default));
             await File.WriteAllTextAsync(Path.Combine(game.FullName, "dinput8.dll"), "different");
-            Assert.Equal(ModInstallationStatus.Installed, await handler.CheckInstallationStatusAsync(context, default));
+            Assert.Equal(ModInstallationStatus.Legacy, await handler.CheckInstallationStatusAsync(context, default));
             Assert.Equal(ModOperationCode.Blocked, (await handler.UninstallAsync(context, default)).Code);
         }
         finally { game.Delete(true); }
+    }
+
+    [Fact]
+    public async Task VersionedInstallUpdatesOwnedFilesAndBlocksModifiedFiles()
+    {
+        string stateDirectory = Directory.CreateTempSubdirectory().FullName;
+        DirectoryInfo game = Directory.CreateTempSubdirectory();
+        try
+        {
+            string statePath = Path.Combine(stateDirectory, "mod-installations.json");
+            string target = Path.Combine(game.FullName, "dinput8.dll");
+            await File.WriteAllTextAsync(target, "old payload");
+            (GameModCatalog catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers) =
+                RiseModRegistration.Create(ResourceRoot(), stateStore: new(statePath));
+            ModItemModel mod = Assert.Single(catalog.GetMods("rise"), entry => entry.Id == "reframework");
+            GameInstallation installation = new("rise", "test", game.FullName);
+            ModOperationContext context = new(installation, mod);
+
+            InstalledModState previous = new("rise", game.FullName, mod.Id, "1.0",
+                [new("dinput8.dll", Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("old payload"))))]);
+            await File.WriteAllTextAsync(statePath, JsonSerializer.Serialize(new[] { previous }));
+
+            IModHandler handler = handlers[("rise", mod.Id)];
+            Assert.Equal(ModInstallationStatus.UpdateAvailable,
+                await handler.CheckInstallationStatusAsync(context, default));
+            Assert.Equal(ModOperationCode.Succeeded, (await handler.InstallAsync(context, default)).Code);
+            Assert.Equal(ModInstallationStatus.Installed,
+                await handler.CheckInstallationStatusAsync(context, default));
+            Assert.Equal(await File.ReadAllBytesAsync(Path.Combine(ResourceRoot(), "REFramework", "dinput8.dll")),
+                await File.ReadAllBytesAsync(target));
+
+            await File.WriteAllTextAsync(target, "user modified");
+            Assert.Equal(ModInstallationStatus.Modified,
+                await handler.CheckInstallationStatusAsync(context, default));
+            Assert.Equal(ModOperationCode.Blocked, (await handler.InstallAsync(context, default)).Code);
+            Assert.Equal(ModOperationCode.Blocked, (await handler.UninstallAsync(context, default)).Code);
+            Assert.Equal("user modified", await File.ReadAllTextAsync(target));
+        }
+        finally
+        {
+            Directory.Delete(stateDirectory, recursive: true);
+            game.Delete(true);
+        }
+    }
+
+    [Fact]
+    public async Task MatchingLegacyPayloadIsAdoptedAndConflictingLegacyPayloadIsNotOverwritten()
+    {
+        string statePath = Path.Combine(Directory.CreateTempSubdirectory().FullName, "mod-installations.json");
+        (GameModCatalog catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers) =
+            RiseModRegistration.Create(ResourceRoot(), stateStore: new(statePath));
+        ModItemModel mod = Assert.Single(catalog.GetMods("rise"), entry => entry.Id == "reframework");
+        IModHandler handler = handlers[("rise", mod.Id)];
+        string source = Path.Combine(ResourceRoot(), "REFramework", "dinput8.dll");
+
+        DirectoryInfo matchingGame = Directory.CreateTempSubdirectory();
+        DirectoryInfo conflictingGame = Directory.CreateTempSubdirectory();
+        try
+        {
+            await File.WriteAllBytesAsync(Path.Combine(matchingGame.FullName, "dinput8.dll"), await File.ReadAllBytesAsync(source));
+            ModOperationContext matching = new(new("rise", "matching", matchingGame.FullName), mod);
+            Assert.Equal(ModInstallationStatus.Installed, await handler.CheckInstallationStatusAsync(matching, default));
+            Assert.NotNull(new ModInstallStateStore(statePath).Get(matching.Installation, mod));
+
+            await File.WriteAllTextAsync(Path.Combine(conflictingGame.FullName, "dinput8.dll"), "unknown legacy content");
+            ModOperationContext conflicting = new(new("rise", "conflicting", conflictingGame.FullName), mod);
+            Assert.Equal(ModInstallationStatus.Legacy, await handler.CheckInstallationStatusAsync(conflicting, default));
+            ModOperationResult update = await handler.InstallAsync(conflicting, default);
+            Assert.Equal(ModOperationCode.Succeeded, update.Code);
+            const string backupPrefix = "Existing files backed up to ";
+            Assert.StartsWith(backupPrefix, update.Message);
+            string backupPath = update.Message![backupPrefix.Length..^1];
+            Assert.Equal("unknown legacy content",
+                await File.ReadAllTextAsync(Path.Combine(backupPath, "dinput8.dll")));
+            Assert.Equal(ModInstallationStatus.Installed,
+                await handler.CheckInstallationStatusAsync(conflicting, default));
+        }
+        finally
+        {
+            matchingGame.Delete(true);
+            conflictingGame.Delete(true);
+            Directory.Delete(Path.GetDirectoryName(statePath)!, recursive: true);
+        }
     }
 
     [Fact]
