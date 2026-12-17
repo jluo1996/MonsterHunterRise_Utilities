@@ -61,8 +61,16 @@ public static class WorldModRegistration
         IModHandler monsterLocationRevealHandler =
             new PayloadHandler([() => FileDeployment.Load(root, "Monster Location Reveal", "")]);
 
+        ModItemModel animationSkip = new(game, "animation-skip", "Animation Skip",
+            "Skips animations between menus, before and after loading screens, when choosing a quest, etc.")
+        {
+            PrerequisiteIds = ["strackers-loader"]
+        };
+        IModHandler animationSkipHandler =
+            new PayloadHandler([() => FileDeployment.Load(root, "AnimationSkip", "")]);
+
         return (new GameModCatalog([new(game, "Monster Hunter: World")],
-                [loader, seamlessCoop, unlockAllLayeredArmors, cameraDistanceChange, oneTouchGathering, facilityDialoguesSkip, bowTeleport, monsterLocationReveal]),
+                [loader, seamlessCoop, unlockAllLayeredArmors, cameraDistanceChange, oneTouchGathering, facilityDialoguesSkip, bowTeleport, monsterLocationReveal, animationSkip]),
             new Dictionary<(string GameId, string ModId), IModHandler>
             {
                 [(game, loader.Id)] = loaderHandler,
@@ -72,7 +80,8 @@ public static class WorldModRegistration
                 [(game, oneTouchGathering.Id)] = oneTouchGatheringHandler,
                 [(game, facilityDialoguesSkip.Id)] = facilityDialoguesSkipHandler,
                 [(game, bowTeleport.Id)] = bowTeleportHandler,
-                [(game, monsterLocationReveal.Id)] = monsterLocationRevealHandler
+                [(game, monsterLocationReveal.Id)] = monsterLocationRevealHandler,
+                [(game, animationSkip.Id)] = animationSkipHandler
             });
     }
 }
