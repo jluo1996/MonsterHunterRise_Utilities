@@ -67,6 +67,9 @@ public sealed class WorldTests
         ModItemModel mod = Assert.Single(catalog.GetMods("world"), entry => entry.Id == "seamless-coop");
         Assert.Equal("Seamless Coop", mod.Name);
         Assert.Equal("Keep your party together through quests, Expeditions, story moments, and time back in town.", mod.Description);
+        Assert.Contains("Joining\n", mod.Details);
+        Assert.Contains("The story, shared\n", mod.Details);
+        Assert.Contains("Steam Cloud stays in sync", mod.Details);
 
         DirectoryInfo game = Directory.CreateTempSubdirectory();
         try
@@ -133,8 +136,9 @@ public sealed class WorldTests
             WorldModRegistration.Create(ResourceRoot());
         ModItemModel mod = Assert.Single(catalog.GetMods("world"), entry => entry.Id == "camera-distance-change");
         Assert.Equal("Camera Distance Change", mod.Name);
-        Assert.Equal("Changes FOV. NOTE: MUST CHANGE CAMERA DISTANCE TO CLOSE.", mod.Description);
-        Assert.Empty(mod.PrerequisiteIds);
+        Assert.Equal("Changes FOV.", mod.Description);
+        Assert.Equal("NOTE: MUST CHANGE CAMERA DISTANCE TO CLOSE.", mod.Details);
+        Assert.Equal(new[] { "strackers-loader" }, mod.PrerequisiteIds);
 
         DirectoryInfo game = Directory.CreateTempSubdirectory();
         try
@@ -170,6 +174,10 @@ public sealed class WorldTests
         ModItemModel mod = Assert.Single(catalog.GetMods("world"), entry => entry.Id == "one-touch-gathering");
         Assert.Equal("One-Touch Gathering", mod.Name);
         Assert.Equal("A quick touch for supported gathering, mining, carving, and monster tracks. Collects all remaining rewards from the current target through native game routines.", mod.Description);
+        Assert.Equal(
+            "A single interaction collects the remaining rewards from the current gathering point, mining outcrop, monster corpse, severed tail, or supported environmental remains. Long monster-track collection animations are also shortened.\n\n" +
+            "Rewards follow the game’s native collection routines. The mod does not multiply a single reward, change drop rates, or automatically collect nearby objects.",
+            mod.Details);
         Assert.Equal(new[] { "strackers-loader" }, mod.PrerequisiteIds);
 
         DirectoryInfo game = Directory.CreateTempSubdirectory();
@@ -207,6 +215,10 @@ public sealed class WorldTests
         ModItemModel mod = Assert.Single(catalog.GetMods("world"), entry => entry.Id == "facility-dialogues-skip");
         Assert.Equal("Facility Dialogues Skip", mod.Name);
         Assert.Equal("Skips facility dialogues.", mod.Description);
+        Assert.Equal(
+            "This mod just skips annoying facility dialogues and opens the menu. Works with vendors (provision and weapon), resource center, botanical research, ecological research, smithy and melder.\n\n" +
+            "The mod should only skip chit-chat and keep quest and tutorial lines.",
+            mod.Details);
         Assert.Equal(new[] { "strackers-loader" }, mod.PrerequisiteIds);
 
         DirectoryInfo game = Directory.CreateTempSubdirectory();
@@ -310,6 +322,9 @@ public sealed class WorldTests
         ModItemModel mod = Assert.Single(catalog.GetMods("world"), entry => entry.Id == "animation-skip");
         Assert.Equal("Animation Skip", mod.Name);
         Assert.Equal("Skips animations between menus, before and after loading screens, when choosing a quest, etc.", mod.Description);
+        Assert.Contains("What it changes:\n", mod.Details);
+        Assert.Contains("What it leaves alone:\n", mod.Details);
+        Assert.Contains("Anything while you're out on a quest", mod.Details);
         Assert.Equal(new[] { "strackers-loader" }, mod.PrerequisiteIds);
 
         DirectoryInfo game = Directory.CreateTempSubdirectory();

@@ -84,7 +84,7 @@
         </StackPanel>
         <ListBox Grid.Row="1" ItemsSource="{Binding Mods}" IsEnabled="{Binding Idle}" SelectionChanged="ModRowChanged"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" BorderThickness="0" MinHeight="210"
-                 HorizontalContentAlignment="Stretch">
+                 HorizontalContentAlignment="Stretch" VirtualizingPanel.ScrollUnit="Pixel">
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <Border Padding="10" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1">

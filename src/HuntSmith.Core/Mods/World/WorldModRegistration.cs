@@ -16,7 +16,30 @@ public static class WorldModRegistration
         IModHandler loaderHandler = new PayloadHandler([() => FileDeployment.Load(root, "Stracker's Loader", "")]);
 
         ModItemModel seamlessCoop = new(game, "seamless-coop", "Seamless Coop",
-            "Keep your party together through quests, Expeditions, story moments, and time back in town.");
+            "Keep your party together through quests, Expeditions, story moments, and time back in town.")
+        {
+            Details = "Joining\n" +
+                "Join automatically. A friend posts a quest, Investigation or Expedition, and you come along. The Guiding Lands too.\n" +
+                "Story quests from the start. Join before the cutscene that normally unlocks multiplayer.\n" +
+                "Join a hunt in progress. Catch up to a leader already out in the field, or still watching the quest's opening, and arrive together.\n" +
+                "Choose who you follow. The session host by default, or whoever posts first. Only your Steam friends, unless you say otherwise.\n\n" +
+                "Playing together\n" +
+                "One quest for everyone. Land at the leader's camp. Escort NPCs, carts, pop-ups and story monsters play out the same for the whole party.\n" +
+                "Ride together. Fly out to Zorah Magdaros with the Mernos as a party.\n" +
+                "Never lost below the map. Fall through the world and you are put back beside your party.\n" +
+                "See your party in town. Hang out together in Astera and the Research Base, each with your own Poogie.\n\n" +
+                "The story, shared\n" +
+                "Watch cutscenes together. Story cutscenes play for the whole party. Press X to vote to skip: once everyone has voted, it is skipped for all.\n" +
+                "Stay in step. While your story is close to your leader's, it keeps up with theirs, and optional quests open for one of you open for all.\n" +
+                "Research together. High Rank \"???\" tracks are shared, and every research bar goes to the party's best.\n" +
+                "The Grimalkyne for everyone. Each of you befriends the tribes and earns their gadgets, in anyone's Expedition.\n\n" +
+                "Your save\n" +
+                "Saved when you get home. Your game saves when you are back in town from a quest or an Expedition.\n" +
+                "Nothing goes missing. Rewards, gifts and quests your story has earned are restored in town if your save is missing them, the game's own way.\n" +
+                "SOS flares stay open to you. Assignments you beat as a friend's guest can still be joined from their flares.\n" +
+                "Steam Cloud stays in sync, with no conflict after a quest.\n\n" +
+                "A small panel keeps everyone informed. Who has the mod, what the party is doing, and the settings, in nine languages, following the one Steam runs the game in."
+        };
         IModHandler seamlessCoopHandler = new PayloadHandler([() => FileDeployment.Load(root, "Seamless Coop", "")]);
 
         ModItemModel unlockAllLayeredArmors = new(game, "unlock-all-layered-armors", "Unlock All Layered Armors (beta)",
@@ -25,13 +48,19 @@ public static class WorldModRegistration
             new PayloadHandler([() => FileDeployment.Load(root, "Unlock all layered armors", "")]);
 
         ModItemModel cameraDistanceChange = new(game, "camera-distance-change", "Camera Distance Change",
-            "Changes FOV. NOTE: MUST CHANGE CAMERA DISTANCE TO CLOSE.");
+            "Changes FOV.")
+        {
+            Details = "NOTE: MUST CHANGE CAMERA DISTANCE TO CLOSE.",
+            PrerequisiteIds = ["strackers-loader"]
+        };
         IModHandler cameraDistanceChangeHandler =
             new PayloadHandler([() => FileDeployment.Load(root, "Camera Distance change", "")]);
 
         ModItemModel oneTouchGathering = new(game, "one-touch-gathering", "One-Touch Gathering",
             "A quick touch for supported gathering, mining, carving, and monster tracks. Collects all remaining rewards from the current target through native game routines.")
         {
+            Details = "A single interaction collects the remaining rewards from the current gathering point, mining outcrop, monster corpse, severed tail, or supported environmental remains. Long monster-track collection animations are also shortened.\n\n" +
+                "Rewards follow the game’s native collection routines. The mod does not multiply a single reward, change drop rates, or automatically collect nearby objects.",
             PrerequisiteIds = ["strackers-loader"]
         };
         IModHandler oneTouchGatheringHandler =
@@ -40,6 +69,8 @@ public static class WorldModRegistration
         ModItemModel facilityDialoguesSkip = new(game, "facility-dialogues-skip", "Facility Dialogues Skip",
             "Skips facility dialogues.")
         {
+            Details = "This mod just skips annoying facility dialogues and opens the menu. Works with vendors (provision and weapon), resource center, botanical research, ecological research, smithy and melder.\n\n" +
+                "The mod should only skip chit-chat and keep quest and tutorial lines.",
             PrerequisiteIds = ["strackers-loader"]
         };
         IModHandler facilityDialoguesSkipHandler =
@@ -64,6 +95,21 @@ public static class WorldModRegistration
         ModItemModel animationSkip = new(game, "animation-skip", "Animation Skip",
             "Skips animations between menus, before and after loading screens, when choosing a quest, etc.")
         {
+            Details = "What it changes:\n" +
+                "- Opening and closing of every game screen: Start menu, item box, smithy, quest board, canteen, dialogs, notices, title and logo screens.\n" +
+                "- Animations inside an open screen that end on their own: tab and page changes, result tallies, the loading screen's own animations.\n" +
+                "- Animations the game waits for before it takes input, such as the title screen's intro at start-up.\n" +
+                "- Menu lists: all rows of lists such as the item box commands and the Start menu tabs appear and disappear together instead of one after another.\n" +
+                "- Fades to and from black: between areas, when departing on a quest, when returning from one.\n" +
+                "- Scripted camera moves, such as the zoom into the quest board and other facilities, and the camera's waits at the quest board and the quest counter.\n\n" +
+                "What it leaves alone:\n" +
+                "- The countdown after a quest ends, and other timers.\n" +
+                "- NPC dialogue subtitles.\n" +
+                "- Anything while you're out on a quest, from departure until you're back in the hub.\n" +
+                "- Cutscenes.\n" +
+                "- Loading itself, which takes as long as your disk needs.\n" +
+                "- Looping animations that play while a screen waits for you, such as the cursor.\n" +
+                "- Animations inside the HUD and the pickup logs, so timed messages stay readable. You can change this.",
             PrerequisiteIds = ["strackers-loader"]
         };
         IModHandler animationSkipHandler =
