@@ -69,8 +69,13 @@ public static class WorldModRegistration
         IModHandler animationSkipHandler =
             new PayloadHandler([() => FileDeployment.Load(root, "AnimationSkip", "")]);
 
+        ModItemModel fastReturn = new(game, "fast-return", "Fast Return",
+            "Skip the quest return timer.");
+        IModHandler fastReturnHandler =
+            new PayloadHandler([() => FileDeployment.Load(root, "FastResult", "")]);
+
         return (new GameModCatalog([new(game, "Monster Hunter: World")],
-                [loader, seamlessCoop, unlockAllLayeredArmors, cameraDistanceChange, oneTouchGathering, facilityDialoguesSkip, bowTeleport, monsterLocationReveal, animationSkip]),
+                [loader, seamlessCoop, unlockAllLayeredArmors, cameraDistanceChange, oneTouchGathering, facilityDialoguesSkip, bowTeleport, monsterLocationReveal, animationSkip, fastReturn]),
             new Dictionary<(string GameId, string ModId), IModHandler>
             {
                 [(game, loader.Id)] = loaderHandler,
@@ -81,7 +86,8 @@ public static class WorldModRegistration
                 [(game, facilityDialoguesSkip.Id)] = facilityDialoguesSkipHandler,
                 [(game, bowTeleport.Id)] = bowTeleportHandler,
                 [(game, monsterLocationReveal.Id)] = monsterLocationRevealHandler,
-                [(game, animationSkip.Id)] = animationSkipHandler
+                [(game, animationSkip.Id)] = animationSkipHandler,
+                [(game, fastReturn.Id)] = fastReturnHandler
             });
     }
 }
