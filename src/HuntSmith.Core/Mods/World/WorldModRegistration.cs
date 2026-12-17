@@ -70,7 +70,22 @@ public static class WorldModRegistration
             new PayloadHandler([() => FileDeployment.Load(root, "AnimationSkip", "")]);
 
         ModItemModel fastReturn = new(game, "fast-return", "Fast Return",
-            "Skip the quest return timer.");
+            "Skip the quest return timer.")
+        {
+            Details = "This mod allows you to skip the quest return/wait timer when the result state is active.\n\n" +
+                "Controls:\n" +
+                "- Keyboard: Y key\n" +
+                "- Xbox Controller: START / MENU\n" +
+                "- Nintendo Switch Controller: + Button\n" +
+                "- PlayStation Controller: OPTIONS Button\n\n" +
+                "Features:\n" +
+                "- Fast return timer skip\n" +
+                "- Keyboard and controller support\n" +
+                "- XInput-based controller input\n" +
+                "- Lightweight DLL\n" +
+                "- No chat message display",
+            PrerequisiteIds = ["strackers-loader"]
+        };
         IModHandler fastReturnHandler =
             new PayloadHandler([() => FileDeployment.Load(root, "FastResult", "")]);
 

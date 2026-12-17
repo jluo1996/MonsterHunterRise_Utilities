@@ -5,9 +5,16 @@ using HuntSmith.Core.Operations;
 
 namespace HuntSmith.ViewModels;
 
-public partial class ModItemViewModel(ModItemModel model, IModHandler? handler) : ObservableObject
+public partial class ModItemViewModel(ModItemModel model, IModHandler? handler,
+    IReadOnlyDictionary<string, string>? modNames = null) : ObservableObject
 {
     public ModItemModel Model { get; } = model;
+    public IReadOnlyList<string> Requirements { get; } = model.PrerequisiteIds
+        .Select(id => modNames is not null && modNames.TryGetValue(id, out string? name) ? name : id)
+        .ToArray();
+    public bool HasRequirements => Requirements.Count > 0;
+    public bool HasDetails => !string.IsNullOrWhiteSpace(Model.Details);
+    public bool HasAdditionalInfo => HasRequirements || HasDetails;
     public object? Options { get; private set; } = handler switch
     {
         IConfigurableMod<TeleportOptions> teleport => teleport.CreateDefaults(),
@@ -16,6 +23,9 @@ public partial class ModItemViewModel(ModItemModel model, IModHandler? handler) 
     };
 
     public bool Configurable => Options is not null;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(DetailsToggleText))]
+    private bool isDetailsExpanded;
+    public string DetailsToggleText => IsDetailsExpanded ? "Hide details" : "More details";
     [ObservableProperty] private bool selected;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(StatusText))]
     private ModInstallationStatus status = ModInstallationStatus.Unknown;

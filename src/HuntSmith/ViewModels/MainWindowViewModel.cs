@@ -27,6 +27,7 @@ public partial class MainWindowViewModel : ObservableObject
     private int targetRevision;
     private readonly string logPath;
     private readonly Dictionary<string, string> folders = [];
+    private ModItemViewModel? expandedModRow;
     private GameInstallation? installation;
     private CancellationTokenSource? refresh;
 
@@ -279,24 +280,49 @@ public partial class MainWindowViewModel : ObservableObject
         }
 
         Mods.Clear();
+        expandedModRow = null;
         if (SelectedGame is { } selected)
         {
-            foreach (ModItemModel mod in catalog.GetMods(selected.Id))
+            IReadOnlyList<ModItemModel> mods = catalog.GetMods(selected.Id);
+            Dictionary<string, string> modNames = mods.ToDictionary(mod => mod.Id, mod => mod.Name,
+                StringComparer.Ordinal);
+            foreach (ModItemModel mod in mods)
             {
                 _ = handlers.TryGetValue((mod.GameId, mod.Id), out IModHandler? handler);
-                ModItemViewModel row = new(mod, handler);
-                row.PropertyChanged += (_, e) =>
-                {
-                    if (e.PropertyName == nameof(ModItemViewModel.Selected))
-                    {
-                        OnPropertyChanged(nameof(CanWrite));
-                    }
-                };
+                ModItemViewModel row = new(mod, handler, modNames);
+                row.PropertyChanged += (_, e) => OnModItemPropertyChanged(row, e);
                 Mods.Add(row);
             }
         }
         OnPropertyChanged(nameof(CanWrite));
         return installation is null ? Task.CompletedTask : RefreshAsync();
+    }
+
+    private void OnModItemPropertyChanged(ModItemViewModel row, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ModItemViewModel.Selected))
+        {
+            OnPropertyChanged(nameof(CanWrite));
+        }
+
+        if (e.PropertyName != nameof(ModItemViewModel.IsDetailsExpanded))
+        {
+            return;
+        }
+
+        if (row.IsDetailsExpanded)
+        {
+            if (expandedModRow is not null && !ReferenceEquals(expandedModRow, row))
+            {
+                expandedModRow.IsDetailsExpanded = false;
+            }
+
+            expandedModRow = row;
+        }
+        else if (ReferenceEquals(expandedModRow, row))
+        {
+            expandedModRow = null;
+        }
     }
 
     [RelayCommand]

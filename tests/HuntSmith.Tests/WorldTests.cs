@@ -348,7 +348,21 @@ public sealed class WorldTests
         ModItemModel mod = Assert.Single(catalog.GetMods("world"), entry => entry.Id == "fast-return");
         Assert.Equal("Fast Return", mod.Name);
         Assert.Equal("Skip the quest return timer.", mod.Description);
-        Assert.Empty(mod.PrerequisiteIds);
+        Assert.Equal(
+            "This mod allows you to skip the quest return/wait timer when the result state is active.\n\n" +
+            "Controls:\n" +
+            "- Keyboard: Y key\n" +
+            "- Xbox Controller: START / MENU\n" +
+            "- Nintendo Switch Controller: + Button\n" +
+            "- PlayStation Controller: OPTIONS Button\n\n" +
+            "Features:\n" +
+            "- Fast return timer skip\n" +
+            "- Keyboard and controller support\n" +
+            "- XInput-based controller input\n" +
+            "- Lightweight DLL\n" +
+            "- No chat message display",
+            mod.Details);
+        Assert.Equal(new[] { "strackers-loader" }, mod.PrerequisiteIds);
 
         DirectoryInfo game = Directory.CreateTempSubdirectory();
         try

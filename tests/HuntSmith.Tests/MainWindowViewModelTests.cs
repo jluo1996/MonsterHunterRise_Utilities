@@ -8,6 +8,48 @@ using Xunit;
 public class MainWindowViewModelTests
 {
     [Fact]
+    public void ModDetailsAndRequirementsExpandOneRowAtATime()
+    {
+        GameDefinition rise = new("rise", "Rise");
+        ModItemModel framework = new("rise", "framework", "Framework", "");
+        ModItemModel first = new("rise", "first", "First", "Short summary.")
+        {
+            Details = "Longer explanation.",
+            PrerequisiteIds = ["framework"]
+        };
+        ModItemModel second = new("rise", "second", "Second", "");
+        GameModCatalog catalog = new([rise], [framework, first, second]);
+        Dictionary<(string, string), IModHandler> handlers = [];
+        GameInstallationResolver resolver = new(new Dictionary<string, string>());
+        ModOperationService operations = new(catalog, handlers, NullLogger<ModOperationService>.Instance, resolver);
+        MainWindowViewModel model = new(catalog, handlers, operations, resolver, AppContext.BaseDirectory,
+            NullLogger<MainWindowViewModel>.Instance, "");
+
+        ModItemViewModel firstRow = Assert.Single(model.Mods, row => row.Model.Id == "first");
+        ModItemViewModel secondRow = Assert.Single(model.Mods, row => row.Model.Id == "second");
+        Assert.Equal(["Framework"], firstRow.Requirements);
+        Assert.Equal("Longer explanation.", firstRow.Model.Details);
+        Assert.True(firstRow.HasAdditionalInfo);
+        Assert.False(secondRow.HasAdditionalInfo);
+
+        firstRow.IsDetailsExpanded = true;
+        firstRow.Selected = true;
+        secondRow.IsDetailsExpanded = true;
+
+        Assert.False(firstRow.IsDetailsExpanded);
+        Assert.True(secondRow.IsDetailsExpanded);
+        Assert.True(firstRow.Selected);
+    }
+
+    [Fact]
+    public void ModDetailsDefaultToEmpty()
+    {
+        ModItemModel mod = new("rise", "mod", "Mod", "Summary.");
+
+        Assert.Equal("", mod.Details);
+    }
+
+    [Fact]
     public void SwitchingGamesReplacesRowsAndClearsSelection()
     {
         GameDefinition rise = new("rise", "Rise");

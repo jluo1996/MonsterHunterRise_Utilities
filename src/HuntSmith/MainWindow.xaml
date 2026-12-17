@@ -88,10 +88,34 @@
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <Border Padding="10" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
-                        <DockPanel>
-                            <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Selected}" VerticalAlignment="Center"
-                                      AutomationProperties.Name="{Binding Model.Name}" Margin="0,0,10,0"/>
-                            <Border DockPanel.Dock="Right" CornerRadius="8" Padding="8,4" VerticalAlignment="Center">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <CheckBox Grid.Row="0" Grid.Column="0" IsChecked="{Binding Selected}" VerticalAlignment="Center"
+                                          AutomationProperties.Name="{Binding Model.Name}" Margin="0,0,10,0"/>
+                            <StackPanel Grid.Row="0" Grid.Column="1">
+                                <TextBlock Text="{Binding Model.Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding Model.Description}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <Button Grid.Row="0" Grid.Column="2" Content="Configure..." Click="Configure"
+                                    Visibility="{Binding Configurable, Converter={StaticResource Visible}}"
+                                    VerticalAlignment="Center"/>
+                            <ToggleButton Grid.Row="0" Grid.Column="3" Content="{Binding DetailsToggleText}"
+                                          IsChecked="{Binding IsDetailsExpanded, Mode=TwoWay}"
+                                          Visibility="{Binding HasAdditionalInfo, Converter={StaticResource Visible}}"
+                                          AutomationProperties.Name="Toggle mod requirements and details"
+                                          VerticalAlignment="Center"/>
+                            <Border Grid.Row="0" Grid.Column="4" Width="112" CornerRadius="8" Padding="8,4"
+                                    Margin="8,0,0,0" VerticalAlignment="Center">
                                 <Border.Style>
                                     <Style TargetType="Border">
                                         <Setter Property="Background" Value="{DynamicResource BadgeBgBrush}"/>
@@ -105,7 +129,7 @@
                                         </Style.Triggers>
                                     </Style>
                                 </Border.Style>
-                                <TextBlock Text="{Binding StatusText}">
+                                <TextBlock Text="{Binding StatusText}" TextAlignment="Center">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Style.Triggers>
@@ -120,14 +144,26 @@
                                     </TextBlock.Style>
                                 </TextBlock>
                             </Border>
-                            <Button DockPanel.Dock="Right" Content="Configure..." Click="Configure"
-                                    Visibility="{Binding Configurable, Converter={StaticResource Visible}}"
-                                    VerticalAlignment="Center"/>
-                            <StackPanel>
-                                <TextBlock Text="{Binding Model.Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                                <TextBlock Text="{Binding Model.Description}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" Margin="0,8,0,0"
+                                        Visibility="{Binding IsDetailsExpanded, Converter={StaticResource Visible}}">
+                                <StackPanel Visibility="{Binding HasRequirements, Converter={StaticResource Visible}}">
+                                    <TextBlock Text="Requirements" FontWeight="SemiBold"/>
+                                    <ItemsControl ItemsSource="{Binding Requirements}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                                <StackPanel Visibility="{Binding HasDetails, Converter={StaticResource Visible}}"
+                                            Margin="0,6,0,0">
+                                    <TextBlock Text="Details" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Model.Details}"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                                </StackPanel>
                             </StackPanel>
-                        </DockPanel>
+                        </Grid>
                     </Border>
                 </DataTemplate>
             </ListBox.ItemTemplate>
