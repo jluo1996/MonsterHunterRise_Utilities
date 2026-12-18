@@ -26,6 +26,8 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: tests\HuntSmith.Tests\HuntSmith.Tests.csproj
 
       - name: Restore
         run: dotnet restore "${{ env.TestProject }}"

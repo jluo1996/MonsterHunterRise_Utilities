@@ -11,4 +11,11 @@
     <SolidColorBrush x:Key="UnknownStatusTextBrush" Color="#FDE68A"/>
     <SolidColorBrush x:Key="WarnBannerBrush" Color="#713F12"/>
     <SolidColorBrush x:Key="ErrorBannerBrush" Color="#7F1D1D"/>
+    <SolidColorBrush x:Key="ButtonBackgroundBrush" Color="#334155"/>
+    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#475569"/>
+    <SolidColorBrush x:Key="ButtonHoverBrush" Color="#475569"/>
+    <SolidColorBrush x:Key="ButtonPressedBrush" Color="#64748B"/>
+    <SolidColorBrush x:Key="ButtonCheckedBrush" Color="#475569"/>
+    <SolidColorBrush x:Key="ButtonCheckedBorderBrush" Color="#64748B"/>
+    <SolidColorBrush x:Key="ButtonFocusBrush" Color="#60A5FA"/>
 </ResourceDictionary>

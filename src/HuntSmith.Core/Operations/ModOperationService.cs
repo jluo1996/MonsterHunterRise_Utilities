@@ -118,8 +118,9 @@ public sealed class ModOperationService(
                 return $"Invalid prerequisite registration for {mod.Name}: {id}.";
             }
 
-            if (await CheckAsync(handler, context with { Mod = prerequisite }, ct).ConfigureAwait(false)
-                != ModInstallationStatus.Installed)
+            ModInstallationStatus status = await CheckAsync(handler, context with { Mod = prerequisite }, ct).ConfigureAwait(false);
+            if (status is not (ModInstallationStatus.Installed or ModInstallationStatus.UpdateAvailable
+                or ModInstallationStatus.NewerVersion))
             {
                 missing.Add(prerequisite.Name);
             }

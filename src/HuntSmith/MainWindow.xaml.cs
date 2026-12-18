@@ -186,7 +186,7 @@ namespace HuntSmith
                 }
 
                 Button save = new() { Content = "Save", IsDefault = true, MinWidth = 80 };
-                Button cancel = new() { Content = "Cancel", IsCancel = true, MinWidth = 80 };
+                Button cancel = new() { Content = "Cancel", IsCancel = true, MinWidth = 80, Margin = new Thickness(8, 0, 0, 0) };
                 StackPanel actions = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
                 _ = actions.Children.Add(save);
                 _ = actions.Children.Add(cancel);

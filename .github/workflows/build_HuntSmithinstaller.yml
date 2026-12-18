@@ -1,4 +1,4 @@
-name: Release HuntSmith Installer
+name: Build HuntSmith Installer
 
 on:
   workflow_call:
@@ -7,9 +7,27 @@ on:
         description: Installer version to apply to the MSI
         required: true
         type: string
+  workflow_dispatch:
+    inputs:
+      app_version:
+        description: Full app version to build
+        required: true
+        type: string
+      version:
+        description: Installer version to apply to the MSI
+        required: true
+        type: string
 
 jobs:
+  build-app:
+    if: github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/build_HuntSmithApp.yml
+    with:
+      version: ${{ inputs.app_version }}
+
   installer:
+    needs: build-app
+    if: always() && (github.event_name != 'workflow_dispatch' || needs.build-app.result == 'success')
     runs-on: windows-latest
     permissions:
       contents: read
@@ -24,6 +42,8 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: installer\HuntSmith.Installer\HuntSmith.Installer.wixproj
 
       - name: Download app artifact
         uses: actions/download-artifact@v8
@@ -40,5 +60,3 @@ jobs:
           name: HuntSmithInstaller
           path: installer\HuntSmith.Installer\bin\**\*.msi
           if-no-files-found: error
-
-

@@ -1,4 +1,5 @@
 ﻿using HuntSmith.Core.Catalog;
+using HuntSmith.Core.Mods.Deployment;
 using HuntSmith.Core.Operations;
 using HuntSmith.Services;
 using HuntSmith.ViewModels;
@@ -82,8 +83,13 @@ namespace HuntSmith
         {
             string root = System.IO.Path.Combine(AppContext.BaseDirectory, "ModResources", "Rise");
             string worldRoot = System.IO.Path.Combine(AppContext.BaseDirectory, "ModResources", "World");
-            (GameModCatalog Catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> Handlers) = Core.Mods.Rise.RiseModRegistration.Create(root);
-            (GameModCatalog Catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> Handlers) world = Core.Mods.World.WorldModRegistration.Create(worldRoot);
+            string dataRoot = System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HuntSmith");
+            ModInstallStateStore installState = new(System.IO.Path.Combine(dataRoot, "mod-installations.json"));
+            (GameModCatalog Catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> Handlers) =
+                Core.Mods.Rise.RiseModRegistration.Create(root, stateStore: installState);
+            (GameModCatalog Catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> Handlers) world =
+                Core.Mods.World.WorldModRegistration.Create(worldRoot, installState);
             Core.Catalog.GameModCatalog catalog = new(
                 [.. Catalog.Games, .. world.Catalog.Games],
                 [.. Catalog.Games.SelectMany(game => Catalog.GetMods(game.Id)),
@@ -96,8 +102,6 @@ namespace HuntSmith
                     ["rise"] = "MonsterHunterRise.exe",
                     ["world"] = "MonsterHunterWorld.exe"
                 });
-            string dataRoot = System.IO.Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HuntSmith");
             ThemeSettingsStore settings = new(ThemeSettingsStore.DefaultPath);
             log = new AppLog(System.IO.Path.Combine(dataRoot, "Logs"));
             ModOperationService operations = new(catalog, handlers,

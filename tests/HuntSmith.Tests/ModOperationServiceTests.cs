@@ -55,6 +55,11 @@ public class ModOperationServiceTests
         partial.Status = ModInstallationStatus.Installed;
         Assert.Equal(ModOperationCode.Succeeded, (await service.InstallAsync(Target(Other), default)).Code);
         Assert.Equal(1, target.Installs);
+
+        installed.Status = ModInstallationStatus.UpdateAvailable;
+        partial.Status = ModInstallationStatus.NewerVersion;
+        Assert.Equal(ModOperationCode.Succeeded, (await service.InstallAsync(Target(Other), default)).Code);
+        Assert.Equal(2, target.Installs);
     }
 
     [Fact]
