@@ -20,6 +20,24 @@ public sealed class ModOperationService(
             : ModInstallationStatus.Unknown;
     }
 
+    public string? GetInstalledVersion(ModOperationContext context)
+    {
+        if (Resolve(context) is not { } handler)
+        {
+            return null;
+        }
+
+        try
+        {
+            return handler.GetInstalledVersion(context);
+        }
+        catch (Exception ex)
+        {
+            LogFailure(ex, context, "GetInstalledVersion");
+            return null;
+        }
+    }
+
     public Task<ModOperationResult> InstallAsync(ModOperationContext context, CancellationToken ct)
     {
         return WriteAsync(context, "Install", handler => handler.InstallAsync(context, ct), ct, checkPrerequisites: true);

@@ -371,6 +371,8 @@ public partial class MainWindowViewModel : ObservableObject
                     return;
                 }
 
+                row.InstalledVersion = await Task.Run(() =>
+                    operations.GetInstalledVersion(new(target, row.Model)));
                 row.Status = status;
             }
             if (!request.IsCancellationRequested)

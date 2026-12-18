@@ -9,7 +9,9 @@ public partial class ModItemViewModel(ModItemModel model, IModHandler? handler,
     IReadOnlyDictionary<string, string>? modNames = null) : ObservableObject
 {
     public ModItemModel Model { get; } = model;
-    public string VersionText => $"Version {Model.Version}";
+    public string VersionText => $"Current Version {InstalledVersion ?? Model.Version}";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(VersionText))]
+    private string? installedVersion;
     public IReadOnlyList<string> Requirements { get; } = model.PrerequisiteIds
         .Select(id => modNames is not null && modNames.TryGetValue(id, out string? name) ? name : id)
         .ToArray();

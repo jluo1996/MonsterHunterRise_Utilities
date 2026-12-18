@@ -31,7 +31,7 @@ public class MainWindowViewModelTests
         Assert.Equal("Longer explanation.", firstRow.Model.Details);
         Assert.True(firstRow.HasAdditionalInfo);
         Assert.True(secondRow.HasAdditionalInfo);
-        Assert.Equal("Version 2.0", secondRow.VersionText);
+        Assert.Equal("Current Version 2.0", secondRow.VersionText);
 
         firstRow.IsDetailsExpanded = true;
         firstRow.Selected = true;
@@ -40,6 +40,38 @@ public class MainWindowViewModelTests
         Assert.False(firstRow.IsDetailsExpanded);
         Assert.True(secondRow.IsDetailsExpanded);
         Assert.True(firstRow.Selected);
+    }
+
+    [Fact]
+    public async Task ModDetailsShowInstalledVersionWhenAnUpdateIsAvailable()
+    {
+        DirectoryInfo root = Directory.CreateTempSubdirectory();
+        try
+        {
+            await File.WriteAllTextAsync(Path.Combine(root.FullName, "MonsterHunterRise.exe"), "");
+            GameDefinition rise = new("rise", "Rise");
+            ModItemModel mod = new("rise", "mod", "Mod", "") { Version = "2.0" };
+            GameModCatalog catalog = new([rise], [mod]);
+            Dictionary<(string, string), IModHandler> handlers = new()
+            {
+                [("rise", "mod")] = new UpdateAvailableHandler("1.0")
+            };
+            GameInstallationResolver resolver = new(new Dictionary<string, string>
+            {
+                ["rise"] = "MonsterHunterRise.exe"
+            });
+            ModOperationService operations = new(catalog, handlers,
+                NullLogger<ModOperationService>.Instance, resolver);
+            MainWindowViewModel model = new(catalog, handlers, operations, resolver, root.FullName,
+                NullLogger<MainWindowViewModel>.Instance, "");
+
+            await model.SetFolderAsync(root.FullName);
+
+            ModItemViewModel row = Assert.Single(model.Mods);
+            Assert.Equal(ModInstallationStatus.UpdateAvailable, row.Status);
+            Assert.Equal("Current Version 1.0", row.VersionText);
+        }
+        finally { root.Delete(recursive: true); }
     }
 
     [Fact]
@@ -141,6 +173,30 @@ public class MainWindowViewModelTests
         {
             BackupRoot = backupRoot;
             return Task.FromResult(new BackupResult("No save data."));
+        }
+    }
+
+    private sealed class UpdateAvailableHandler(string installedVersion) : IModHandler
+    {
+        public string? GetInstalledVersion(ModOperationContext context)
+        {
+            return installedVersion;
+        }
+
+        public Task<ModInstallationStatus> CheckInstallationStatusAsync(ModOperationContext context,
+            CancellationToken ct)
+        {
+            return Task.FromResult(ModInstallationStatus.UpdateAvailable);
+        }
+
+        public Task<ModOperationResult> InstallAsync(ModOperationContext context, CancellationToken ct)
+        {
+            return Task.FromResult(new ModOperationResult(ModOperationCode.Succeeded, null));
+        }
+
+        public Task<ModOperationResult> UninstallAsync(ModOperationContext context, CancellationToken ct)
+        {
+            return Task.FromResult(new ModOperationResult(ModOperationCode.Succeeded, null));
         }
     }
 }
