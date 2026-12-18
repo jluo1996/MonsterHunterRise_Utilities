@@ -31,7 +31,7 @@ public class MainWindowViewModelTests
         Assert.Equal("Longer explanation.", firstRow.Model.Details);
         Assert.True(firstRow.HasAdditionalInfo);
         Assert.True(secondRow.HasAdditionalInfo);
-        Assert.Equal("Version 2.0", secondRow.VersionText);
+        Assert.Equal("Current Version 2.0", secondRow.VersionText);
 
         firstRow.IsDetailsExpanded = true;
         firstRow.Selected = true;
@@ -56,9 +56,9 @@ public class MainWindowViewModelTests
         ModItemModel mod = new("rise", "mod", "Mod", "Summary.") { Version = "2.0" };
         ModItemViewModel row = new(mod, null);
 
-        Assert.Equal("Version 2.0", row.VersionText);
+        Assert.Equal("Current Version 2.0", row.VersionText);
         row.InstalledVersion = "1.5";
-        Assert.Equal("Version 1.5", row.VersionText);
+        Assert.Equal("Current Version 1.5", row.VersionText);
     }
 
     [Fact]
