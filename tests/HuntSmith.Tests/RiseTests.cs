@@ -156,6 +156,31 @@ public sealed class RiseTests
     }
 
     [Fact]
+    public void RiseModDetailsIncludeUsageInformation()
+    {
+        GameModCatalog catalog = RiseModRegistration.Create(ResourceRoot()).Catalog;
+        Dictionary<string, string> expectedDetails =
+        new()
+        {
+            ["vip-dango-ticket"] = "Set Hopping Skewer Levels",
+            ["auto-likes"] = "Auto Send:",
+            ["better-matchmaking"] = "Custom In-Game Mod Menu API",
+            ["fast-return"] = "HOME/L3",
+            ["charm-editor"] = "Zenny and Kamura Points",
+            ["drop-rates-enhanced"] = "Not so Balanced: 2x target rewards",
+            ["mhr-overlay"] = "1080p",
+            ["item-set-auto-resupply"] = "Reload Item Set List",
+            ["teleport"] = "invincible for three seconds"
+        };
+
+        foreach ((string modId, string expectedDetail) in expectedDetails)
+        {
+            ModItemModel mod = Assert.Single(catalog.GetMods("rise"), entry => entry.Id == modId);
+            Assert.Contains(expectedDetail, mod.Details);
+        }
+    }
+
+    [Fact]
     public async Task VipDangoTicketDeploysToReframeworkAutorun()
     {
         (GameModCatalog catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers) = RiseModRegistration.Create(ResourceRoot());
