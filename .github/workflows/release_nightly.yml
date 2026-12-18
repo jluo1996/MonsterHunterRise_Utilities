@@ -24,7 +24,6 @@ jobs:
           path: installer
 
       - name: Delete existing nightly releases and tags
-        if: false
         uses: jluo1996/delete-releases-action@v1
         with:
           tag-pattern: '*-nightly'
