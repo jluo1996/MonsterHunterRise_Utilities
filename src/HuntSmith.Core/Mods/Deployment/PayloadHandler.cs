@@ -5,6 +5,11 @@ namespace HuntSmith.Core.Mods.Deployment;
 
 internal class PayloadHandler(Func<PayloadFile[]>[] variants, ModInstallStateStore? stateStore = null) : IModHandler
 {
+    public string? GetInstalledVersion(ModOperationContext context)
+    {
+        return stateStore?.Get(context.Installation, context.Mod)?.Version;
+    }
+
     public async Task<ModInstallationStatus> CheckInstallationStatusAsync(ModOperationContext context, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
