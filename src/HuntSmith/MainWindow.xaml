@@ -13,8 +13,7 @@
     </Window.CommandBindings>
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="Visible"/>
-        <Style TargetType="Button">
-            <Setter Property="Padding" Value="12,5"/>
+        <Style TargetType="Button" BasedOn="{StaticResource AppButtonStyle}">
             <Setter Property="Margin" Value="0,0,8,0"/>
         </Style>
     </Window.Resources>
@@ -54,7 +53,7 @@
             <TextBlock Text="HuntSmith" FontSize="32"             FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                         <TextBlock Text="MOD MANAGER" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,16"/>
             <Border x:Name="UpdateBanner" Visibility="{Binding IsBannerVisible, Converter={StaticResource Visible}}"
-                    Background="{DynamicResource BadgeBgBrush}" CornerRadius="6" Padding="12,8" Margin="0,0,0,12">
+                    Background="{DynamicResource WarnBannerBrush}" CornerRadius="6" Padding="12,8" Margin="0,0,0,12">
                 <StackPanel>
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
