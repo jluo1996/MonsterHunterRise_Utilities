@@ -1,4 +1,4 @@
-name: Release HuntSmith Installer
+name: Build HuntSmith Installer
 
 on:
   workflow_call:
@@ -60,5 +60,3 @@ jobs:
           name: HuntSmithInstaller
           path: installer\HuntSmith.Installer\bin\**\*.msi
           if-no-files-found: error
-
-
