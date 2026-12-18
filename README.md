@@ -16,6 +16,8 @@ Select a game, choose the mods you want, and let HuntSmith install or remove the
 - **Mod installation status** so you can see what is already installed
 - **Automatic prerequisite checks** before compatible mods are installed
 - **Configurable options** for supported mods
+- **Expandable mod details** showing descriptions, requirements, usage information, and versions
+- **Installed and available version tracking** for mods
 - **Experimental save-data backup** for both supported games
 - **Automatic app updates**, including an optional pre-release setting
 - **Light, dark, and system themes**
@@ -55,6 +57,8 @@ HuntSmith includes mod support for World such as:
 - Facility Dialogues Skip
 - Bow Teleport
 - Monster Location Reveal
+- Animation Skip
+- Fast Return
 
 Mods that depend on Stracker's Loader will identify it as a missing prerequisite until it is installed.
 
@@ -78,6 +82,7 @@ The first mod example below is for Monster Hunter Rise and uses REFramework.
 5. Select **Install selected**.
 
 If another mod has a prerequisite, HuntSmith will list the missing prerequisite and ask you to install it first. Some mods also provide a **Configure** button before installation.
+Use **More details** on a mod to view its requirements, usage or configuration notes, and installed version.
 
 For your first World mod:
 
