@@ -158,37 +158,40 @@ internal class PayloadHandler(Func<PayloadFile[]>[] variants, ModInstallStateSto
             }
         }
 
-        List<(string Target, string Temporary)> staged = [];
+        List<string> temporaryFiles = [];
+        List<(string Target, string Temporary)> replacements = [];
+        List<(string Target, FileAttributes? Attributes, string? Backup)> backups = [];
         try
         {
+            List<InstalledModFile> newFiles = [];
             foreach (PayloadFile file in payload)
             {
                 ct.ThrowIfCancellationRequested();
                 string target = Target(context, file);
-                if (FileDeployment.Attributes(target) is not null &&
-                    await FileDeployment.MatchesAsync(target, file, ct).ConfigureAwait(false))
-                {
-                    continue;
-                }
-
                 string directory = Path.GetDirectoryName(target)!;
                 _ = Directory.CreateDirectory(directory);
                 string temporary = Path.Combine(directory, Path.GetRandomFileName());
-                staged.Add((target, temporary));
-                await using FileStream output = new(temporary, FileMode.CreateNew, FileAccess.Write);
-                await using Stream source = file.Open();
-                await source.CopyToAsync(output, ct).ConfigureAwait(false);
+                temporaryFiles.Add(temporary);
+                await using (FileStream output = new(temporary, FileMode.CreateNew, FileAccess.Write))
+                await using (Stream source = file.Open())
+                {
+                    await source.CopyToAsync(output, ct).ConfigureAwait(false);
+                }
+
+                string hash = await ModPayloadHash.HashFileAsync(temporary, ct).ConfigureAwait(false);
+                newFiles.Add(new(file.RelativePath, hash));
+                if (FileDeployment.Attributes(target) is null ||
+                    !await FileDeployment.MatchesAsync(target, new(file.RelativePath, temporary), ct).ConfigureAwait(false))
+                {
+                    replacements.Add((target, temporary));
+                }
             }
 
             string? backupPath = legacyConflicts.Count > 0
                 ? stateStore.BackUpLegacyFiles(context.Installation, context.Mod, legacyConflicts)
                 : null;
-            foreach ((string target, string temporary) in staged)
-            {
-                ct.ThrowIfCancellationRequested();
-                File.Move(temporary, target, overwrite: true);
-            }
 
+            List<string> deletions = [];
             if (previous is not null)
             {
                 foreach (InstalledModFile oldFile in previous.Files.Where(file => !newPaths.Contains(file.RelativePath)))
@@ -198,28 +201,102 @@ internal class PayloadHandler(Func<PayloadFile[]>[] variants, ModInstallStateSto
                     if (FileDeployment.Attributes(target) is { } attributes &&
                         !attributes.HasFlag(FileAttributes.Directory))
                     {
-                        File.Delete(target);
+                        deletions.Add(target);
                     }
                 }
             }
 
-            List<InstalledModFile> newFiles = [];
-            foreach (PayloadFile file in payload)
+            foreach ((string target, _) in replacements)
             {
                 ct.ThrowIfCancellationRequested();
-                await using Stream source = file.Open();
-                newFiles.Add(new(file.RelativePath, await ModPayloadHash.HashAsync(source, ct).ConfigureAwait(false)));
+                FileAttributes? attributes = FileDeployment.Attributes(target);
+                string? backup = null;
+                if (attributes is not null)
+                {
+                    backup = Path.Combine(Path.GetDirectoryName(target)!, Path.GetRandomFileName());
+                    temporaryFiles.Add(backup);
+                    File.Copy(target, backup);
+                }
+
+                backups.Add((target, attributes, backup));
             }
 
-            stateStore.Save(context.Installation, context.Mod, newFiles);
+            foreach (string target in deletions)
+            {
+                ct.ThrowIfCancellationRequested();
+                FileAttributes? attributes = FileDeployment.Attributes(target);
+                string? backup = null;
+                if (attributes is not null)
+                {
+                    backup = Path.Combine(Path.GetDirectoryName(target)!, Path.GetRandomFileName());
+                    temporaryFiles.Add(backup);
+                    File.Copy(target, backup);
+                }
+
+                backups.Add((target, attributes, backup));
+            }
+
+            try
+            {
+                foreach ((string target, string temporary) in replacements)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    File.Move(temporary, target, overwrite: true);
+                }
+
+                foreach (string target in deletions)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    File.Delete(target);
+                }
+
+                ct.ThrowIfCancellationRequested();
+                stateStore.Save(context.Installation, context.Mod, newFiles);
+            }
+            catch (Exception deploymentError)
+            {
+                List<Exception> rollbackErrors = [];
+                foreach ((string target, FileAttributes? attributes, string? backup) in backups.AsEnumerable().Reverse())
+                {
+                    try
+                    {
+                        if (backup is not null)
+                        {
+                            File.Copy(backup, target, overwrite: true);
+                            if (attributes is { } originalAttributes)
+                            {
+                                File.SetAttributes(target, originalAttributes);
+                            }
+                        }
+                        else if (FileDeployment.Attributes(target) is { } currentAttributes &&
+                            !currentAttributes.HasFlag(FileAttributes.Directory))
+                        {
+                            File.Delete(target);
+                        }
+                    }
+                    catch (Exception rollbackError)
+                    {
+                        rollbackErrors.Add(rollbackError);
+                    }
+                }
+
+                if (rollbackErrors.Count > 0)
+                {
+                    throw new AggregateException("Deployment failed and rollback was incomplete.",
+                        [deploymentError, .. rollbackErrors]);
+                }
+
+                throw;
+            }
+
             return new(ModOperationCode.Succeeded,
                 backupPath is null ? null : $"Existing files backed up to {backupPath}.");
         }
         finally
         {
-            foreach (var entry in staged)
+            foreach (string temporary in temporaryFiles)
             {
-                File.Delete(entry.Temporary);
+                File.Delete(temporary);
             }
         }
     }

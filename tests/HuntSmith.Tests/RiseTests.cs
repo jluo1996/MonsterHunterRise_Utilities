@@ -116,6 +116,121 @@ public sealed class RiseTests
     }
 
     [Fact]
+    public async Task CancelledTrackedUpdateRestoresReplacedAndDeletedFiles()
+    {
+        string stateDirectory = Directory.CreateTempSubdirectory().FullName;
+        DirectoryInfo game = Directory.CreateTempSubdirectory();
+        using CancellationTokenSource cancellation = new();
+        try
+        {
+            string statePath = Path.Combine(stateDirectory, "mod-installations.json");
+            string target = Path.Combine(game.FullName, "dinput8.dll");
+            await File.WriteAllTextAsync(target, "old payload");
+            (GameModCatalog catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers) =
+                RiseModRegistration.Create(ResourceRoot(), stateStore: new(statePath));
+            ModItemModel mod = Assert.Single(catalog.GetMods("rise"), entry => entry.Id == "reframework");
+            GameInstallation installation = new("rise", "test", game.FullName);
+            ModOperationContext context = new(installation, mod);
+
+            const int obsoleteFileCount = 3000;
+            string oldHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("obsolete payload")));
+            string obsoleteDirectory = Path.Combine(game.FullName, "obsolete");
+            _ = Directory.CreateDirectory(obsoleteDirectory);
+            List<InstalledModFile> oldFiles =
+            [
+                new("dinput8.dll", Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("old payload"))))
+            ];
+            for (int i = 0; i < obsoleteFileCount; i++)
+            {
+                string relativePath = Path.Combine("obsolete", $"{i}.dll");
+                await File.WriteAllTextAsync(Path.Combine(game.FullName, relativePath), "obsolete payload");
+                oldFiles.Add(new(relativePath, oldHash));
+            }
+
+            ModInstallStateStore store = new(statePath);
+            store.Save(installation, mod with { Version = "1.0" }, oldFiles);
+
+            Task cancelWhenReplaced = Task.Run(async () =>
+            {
+                while (!cancellation.IsCancellationRequested)
+                {
+                    try
+                    {
+                        if (await File.ReadAllTextAsync(target) != "old payload")
+                        {
+                            cancellation.Cancel();
+                            return;
+                        }
+                    }
+                    catch (IOException) { }
+
+                    await Task.Delay(1);
+                }
+            });
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(
+                () => handlers[("rise", mod.Id)].InstallAsync(context, cancellation.Token));
+            await cancelWhenReplaced.WaitAsync(TimeSpan.FromSeconds(5));
+
+            Assert.Equal("old payload", await File.ReadAllTextAsync(target));
+            Assert.All(oldFiles.Skip(1), file =>
+                Assert.True(File.Exists(Path.Combine(game.FullName, file.RelativePath))));
+            Assert.Equal("1.0", store.Get(installation, mod)!.Version);
+        }
+        finally
+        {
+            cancellation.Cancel();
+            Directory.Delete(stateDirectory, recursive: true);
+            game.Delete(true);
+        }
+    }
+
+    [Fact]
+    public async Task FailedStateSaveRestoresTrackedUpdateFiles()
+    {
+        string stateDirectory = Directory.CreateTempSubdirectory().FullName;
+        DirectoryInfo game = Directory.CreateTempSubdirectory();
+        try
+        {
+            string statePath = Path.Combine(stateDirectory, "mod-installations.json");
+            string target = Path.Combine(game.FullName, "dinput8.dll");
+            string obsolete = Path.Combine(game.FullName, "obsolete.dll");
+            await File.WriteAllTextAsync(target, "old payload");
+            await File.WriteAllTextAsync(obsolete, "obsolete payload");
+            (GameModCatalog catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers) =
+                RiseModRegistration.Create(ResourceRoot(), stateStore: new(statePath));
+            ModItemModel mod = Assert.Single(catalog.GetMods("rise"), entry => entry.Id == "reframework");
+            GameInstallation installation = new("rise", "test", game.FullName);
+            ModOperationContext context = new(installation, mod);
+            ModInstallStateStore store = new(statePath);
+            store.Save(installation, mod with { Version = "1.0" },
+            [
+                new("dinput8.dll", Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("old payload")))),
+                new("obsolete.dll", Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("obsolete payload"))))
+            ]);
+
+            File.SetAttributes(statePath, File.GetAttributes(statePath) | FileAttributes.ReadOnly);
+            await Assert.ThrowsAnyAsync<UnauthorizedAccessException>(
+                () => handlers[("rise", mod.Id)].InstallAsync(context, default));
+
+            Assert.Equal("old payload", await File.ReadAllTextAsync(target));
+            Assert.Equal("obsolete payload", await File.ReadAllTextAsync(obsolete));
+            Assert.Equal("1.0", store.Get(installation, mod)!.Version);
+        }
+        finally
+        {
+            string statePath = Path.Combine(stateDirectory, "mod-installations.json");
+            if (File.Exists(statePath))
+            {
+                File.SetAttributes(statePath, FileAttributes.Normal);
+            }
+
+            Directory.Delete(stateDirectory, recursive: true);
+            game.Delete(true);
+        }
+    }
+
+    [Fact]
     public async Task MatchingLegacyPayloadIsAdoptedAndConflictingLegacyPayloadIsNotOverwritten()
     {
         string statePath = Path.Combine(Directory.CreateTempSubdirectory().FullName, "mod-installations.json");
