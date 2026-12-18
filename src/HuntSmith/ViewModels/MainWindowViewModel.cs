@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HuntSmith.Core.Catalog;
+using HuntSmith.Core.Mods.Deployment;
 using HuntSmith.Core.Mods.Rise;
 using HuntSmith.Core.Operations;
 using HuntSmith.Services;
@@ -24,6 +25,7 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly string backupRoot;
     private readonly string? foldersPath;
     private readonly ThemeSettingsStore? settings;
+    private readonly ModInstallStateStore? installState;
     private int targetRevision;
     private readonly string logPath;
     private readonly Dictionary<string, string> folders = [];
@@ -36,10 +38,12 @@ public partial class MainWindowViewModel : ObservableObject
         ILogger<MainWindowViewModel> logger, string logPath,
         IReadOnlyDictionary<string, IGameInstallationDetector>? detectors = null,
         IReadOnlyDictionary<string, IGameBackupService>? backups = null, string? backupRoot = null,
-                string? foldersPath = null, ThemeSettingsStore? settings = null)
+                string? foldersPath = null, ThemeSettingsStore? settings = null,
+                ModInstallStateStore? installState = null)
     {
         this.settings = settings;
         this.foldersPath = foldersPath;
+        this.installState = installState;
         if (foldersPath is not null)
         {
             try
@@ -372,6 +376,7 @@ public partial class MainWindowViewModel : ObservableObject
                 }
 
                 row.Status = status;
+                row.InstalledVersion = installState?.Get(target, row.Model)?.Version;
             }
             if (!request.IsCancellationRequested)
             {

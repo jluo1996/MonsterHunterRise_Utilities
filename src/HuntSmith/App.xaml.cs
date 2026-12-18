@@ -131,7 +131,8 @@ namespace HuntSmith
                 backupRoot: System.IO.Path.Combine(dataRoot, "userdata"),
                                     foldersPath: System.IO.Path.Combine(
                                         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HuntSmith", "folders.json"),
-                settings: settings);
+                settings: settings,
+                installState: installState);
             log.Status += (level, message) => Dispatcher.BeginInvoke(() => model.ShowLogStatus(level, message));
             MainWindow = new MainWindow
             {

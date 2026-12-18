@@ -9,13 +9,18 @@ public partial class ModItemViewModel(ModItemModel model, IModHandler? handler,
     IReadOnlyDictionary<string, string>? modNames = null) : ObservableObject
 {
     public ModItemModel Model { get; } = model;
-    public string VersionText => $"Version {Model.Version}";
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(VersionText))]
+    [NotifyPropertyChangedFor(nameof(HasAdditionalInfo))]
+    private string? installedVersion;
+    public string VersionText => $"Current Version {InstalledVersion ?? Model.Version}";
     public IReadOnlyList<string> Requirements { get; } = model.PrerequisiteIds
         .Select(id => modNames is not null && modNames.TryGetValue(id, out string? name) ? name : id)
         .ToArray();
     public bool HasRequirements => Requirements.Count > 0;
     public bool HasDetails => !string.IsNullOrWhiteSpace(Model.Details);
-    public bool HasAdditionalInfo => HasRequirements || HasDetails || !string.IsNullOrWhiteSpace(Model.Version);
+    public bool HasAdditionalInfo => HasRequirements || HasDetails ||
+        !string.IsNullOrWhiteSpace(InstalledVersion) || !string.IsNullOrWhiteSpace(Model.Version);
     public object? Options { get; private set; } = handler switch
     {
         IConfigurableMod<TeleportOptions> teleport => teleport.CreateDefaults(),

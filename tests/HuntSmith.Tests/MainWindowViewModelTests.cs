@@ -51,6 +51,17 @@ public class MainWindowViewModelTests
     }
 
     [Fact]
+    public void ModDetailsPreferInstalledVersion()
+    {
+        ModItemModel mod = new("rise", "mod", "Mod", "Summary.") { Version = "2.0" };
+        ModItemViewModel row = new(mod, null);
+
+        Assert.Equal("Version 2.0", row.VersionText);
+        row.InstalledVersion = "1.5";
+        Assert.Equal("Version 1.5", row.VersionText);
+    }
+
+    [Fact]
     public void SwitchingGamesReplacesRowsAndClearsSelection()
     {
         GameDefinition rise = new("rise", "Rise");
