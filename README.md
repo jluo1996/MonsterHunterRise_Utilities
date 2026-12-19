@@ -34,6 +34,7 @@ HuntSmith includes mod support for Rise such as:
 - Charm Editor
 - Monster weakness indicators
 - Enhanced drop-rate variants
+- Wirebug Flight
 - Reward Multiplier
 - Fast Return
 - Better Matchmaking
