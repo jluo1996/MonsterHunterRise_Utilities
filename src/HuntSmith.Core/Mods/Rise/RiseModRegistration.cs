@@ -41,6 +41,10 @@ public static class RiseModRegistration
         Add("teleport", "Teleport", "Teleport using a configurable gesture.", new TeleportHandler(root, stateStore), frameworks,
             "You are invincible for three seconds after arriving.\nThe monster will not become alerted.");
         Fixed("spirit-birds", "Spirit Birds", "Changes Spiribird behavior.", "Spirit Birds", autorun, frameworks);
+        Fixed("wirebug-flight", "Wirebug Flight",
+            "Makes the cooldown for your second wirebug tiny whenever outside battle.", "Wirebug Flight",
+            prerequisites: ["reframework"],
+            details: "This mod will automatically disable itself whenever you're fighting. You can make the mod stay enabled during fights too through the REFramework menu > Script Generated UI > Wirebug Flight. This config is saved between restarts, and is on by default.");
         Fixed("auto-argosy", "Auto Argosy", "Automates Argosy collection.", "Auto Argosy", autorun, frameworks);
         Fixed("auto-cohoot-nest", "Auto Cohoot Nest", "Automates Cohoot nest collection.", "Auto Cohoot Nest", autorun, frameworks);
         Fixed("item-set-auto-resupply", "Item Set Auto Resupply", "Automatically resupply at the end of a mission according to a preset combination of item sets.", "Item Set Auto Resupply", "reframework", frameworks,
