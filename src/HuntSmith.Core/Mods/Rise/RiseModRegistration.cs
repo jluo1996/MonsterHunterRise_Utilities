@@ -61,6 +61,9 @@ public static class RiseModRegistration
                 "- Balanced: 1.5x target rewards (+3 to +4 rewards per monster)\n" +
                 "- Not so Balanced: 2x target rewards (+4 to +8 rewards per monster)\n" +
                 "- Unbalanced: 3x target rewards (+8 to +12 rewards per monster)");
+        Fixed("reward-multiplier", "Reward Multiplier",
+            "Lets you modify game reward multipliers for money, Kamura Points, EXP, Master Rank EXP, and Anomaly Research Points.",
+            "Reward Multiplier", prerequisites: ["reframework"]);
         Fixed("charm-editor", "Charm Editor", "Adds a charm editor.", "Charm Editor", "reframework/plugins", frameworks,
             "Features:\n" +
             "- Edit charms: rarity, skills, skill levels, and slots.\n" +

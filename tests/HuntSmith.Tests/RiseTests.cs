@@ -50,8 +50,8 @@ public sealed class RiseTests
     public async Task RiseRegistrationAndDeployment()
     {
         (GameModCatalog? catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler>? handlers) = RiseModRegistration.Create(ResourceRoot());
-        Assert.Equal(19, catalog.GetMods("rise").Count);
-        Assert.Equal(19, handlers.Count);
+        Assert.Equal(20, catalog.GetMods("rise").Count);
+        Assert.Equal(20, handlers.Count);
         Assert.Empty(catalog.GetMods("other"));
         Assert.DoesNotContain(("rise", "kill-cam"), handlers.Keys);
         ModItemModel mod = catalog.GetMods("rise")[0];
@@ -97,6 +97,46 @@ public sealed class RiseTests
             Assert.Equal(await File.ReadAllBytesAsync(source), await File.ReadAllBytesAsync(deployed));
             Assert.Equal(ModOperationCode.Succeeded, (await handler.UninstallAsync(context, default)).Code);
             Assert.False(File.Exists(deployed));
+        }
+        finally { game.Delete(true); }
+    }
+
+    [Fact]
+    public async Task RewardMultiplierDeploysCompleteResourceTree()
+    {
+        (GameModCatalog catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers) =
+            RiseModRegistration.Create(ResourceRoot());
+        ModItemModel mod = Assert.Single(catalog.GetMods("rise"), entry => entry.Id == "reward-multiplier");
+        Assert.Equal("Reward Multiplier", mod.Name);
+        Assert.Equal("1.2", mod.Version);
+        Assert.Equal(["reframework"], mod.PrerequisiteIds);
+        Assert.Equal(
+            "Lets you modify game reward multipliers for money, Kamura Points, EXP, Master Rank EXP, and Anomaly Research Points.",
+            mod.Description);
+
+        DirectoryInfo game = Directory.CreateTempSubdirectory();
+        try
+        {
+            IModHandler handler = handlers[("rise", mod.Id)];
+            ModOperationContext context = new(new GameInstallation("rise", "test", game.FullName), mod);
+            Assert.Equal(ModOperationCode.Succeeded, (await handler.InstallAsync(context, default)).Code);
+
+            string sourceRoot = Path.Combine(ResourceRoot(), "Reward Multiplier");
+            string[][] files =
+            [
+                ["reframework", "autorun", "Reward Multiplier.lua"],
+                ["reframework", "data", "Reward Multiplier", "config.json"]
+            ];
+            foreach (string[] relativePath in files)
+            {
+                string source = Path.Combine([sourceRoot, .. relativePath]);
+                string deployed = Path.Combine([game.FullName, .. relativePath]);
+                Assert.Equal(await File.ReadAllBytesAsync(source), await File.ReadAllBytesAsync(deployed));
+            }
+
+            Assert.Equal(ModOperationCode.Succeeded, (await handler.UninstallAsync(context, default)).Code);
+            Assert.False(File.Exists(Path.Combine(game.FullName, "reframework", "autorun", "Reward Multiplier.lua")));
+            Assert.False(File.Exists(Path.Combine(game.FullName, "reframework", "data", "Reward Multiplier", "config.json")));
         }
         finally { game.Delete(true); }
     }
