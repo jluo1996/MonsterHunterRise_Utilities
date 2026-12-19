@@ -50,8 +50,8 @@ public sealed class RiseTests
     public async Task RiseRegistrationAndDeployment()
     {
         (GameModCatalog? catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler>? handlers) = RiseModRegistration.Create(ResourceRoot());
-        Assert.Equal(18, catalog.GetMods("rise").Count);
-        Assert.Equal(18, handlers.Count);
+        Assert.Equal(20, catalog.GetMods("rise").Count);
+        Assert.Equal(20, handlers.Count);
         Assert.Empty(catalog.GetMods("other"));
         Assert.DoesNotContain(("rise", "kill-cam"), handlers.Keys);
         ModItemModel mod = catalog.GetMods("rise")[0];
@@ -68,6 +68,75 @@ public sealed class RiseTests
             await File.WriteAllTextAsync(Path.Combine(game.FullName, "dinput8.dll"), "different");
             Assert.Equal(ModInstallationStatus.Legacy, await handler.CheckInstallationStatusAsync(context, default));
             Assert.Equal(ModOperationCode.Blocked, (await handler.UninstallAsync(context, default)).Code);
+        }
+        finally { game.Delete(true); }
+    }
+
+    [Fact]
+    public async Task WirebugFlightDeploysToReframeworkAutorun()
+    {
+        (GameModCatalog catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers) =
+            RiseModRegistration.Create(ResourceRoot());
+        ModItemModel mod = Assert.Single(catalog.GetMods("rise"), entry => entry.Id == "wirebug-flight");
+        Assert.Equal("1.4.1", mod.Version);
+        Assert.Equal(["reframework"], mod.PrerequisiteIds);
+        Assert.Equal("Makes the cooldown for your second wirebug tiny whenever outside battle.", mod.Description);
+        Assert.Equal(
+            "This mod will automatically disable itself whenever you're fighting. You can make the mod stay enabled during fights too through the REFramework menu > Script Generated UI > Wirebug Flight. This config is saved between restarts, and is on by default.",
+            mod.Details);
+
+        DirectoryInfo game = Directory.CreateTempSubdirectory();
+        try
+        {
+            IModHandler handler = handlers[("rise", mod.Id)];
+            ModOperationContext context = new(new GameInstallation("rise", "test", game.FullName), mod);
+            Assert.Equal(ModOperationCode.Succeeded, (await handler.InstallAsync(context, default)).Code);
+
+            string source = Path.Combine(ResourceRoot(), "Wirebug Flight", "reframework", "autorun", "wirebug_flight.lua");
+            string deployed = Path.Combine(game.FullName, "reframework", "autorun", "wirebug_flight.lua");
+            Assert.Equal(await File.ReadAllBytesAsync(source), await File.ReadAllBytesAsync(deployed));
+            Assert.Equal(ModOperationCode.Succeeded, (await handler.UninstallAsync(context, default)).Code);
+            Assert.False(File.Exists(deployed));
+        }
+        finally { game.Delete(true); }
+    }
+
+    [Fact]
+    public async Task RewardMultiplierDeploysCompleteResourceTree()
+    {
+        (GameModCatalog catalog, IReadOnlyDictionary<(string GameId, string ModId), IModHandler> handlers) =
+            RiseModRegistration.Create(ResourceRoot());
+        ModItemModel mod = Assert.Single(catalog.GetMods("rise"), entry => entry.Id == "reward-multiplier");
+        Assert.Equal("Reward Multiplier", mod.Name);
+        Assert.Equal("1.2", mod.Version);
+        Assert.Equal(["reframework"], mod.PrerequisiteIds);
+        Assert.Equal(
+            "Lets you modify game reward multipliers for money, Kamura Points, EXP, Master Rank EXP, and Anomaly Research Points.",
+            mod.Description);
+
+        DirectoryInfo game = Directory.CreateTempSubdirectory();
+        try
+        {
+            IModHandler handler = handlers[("rise", mod.Id)];
+            ModOperationContext context = new(new GameInstallation("rise", "test", game.FullName), mod);
+            Assert.Equal(ModOperationCode.Succeeded, (await handler.InstallAsync(context, default)).Code);
+
+            string sourceRoot = Path.Combine(ResourceRoot(), "Reward Multiplier");
+            string[][] files =
+            [
+                ["reframework", "autorun", "Reward Multiplier.lua"],
+                ["reframework", "data", "Reward Multiplier", "config.json"]
+            ];
+            foreach (string[] relativePath in files)
+            {
+                string source = Path.Combine([sourceRoot, .. relativePath]);
+                string deployed = Path.Combine([game.FullName, .. relativePath]);
+                Assert.Equal(await File.ReadAllBytesAsync(source), await File.ReadAllBytesAsync(deployed));
+            }
+
+            Assert.Equal(ModOperationCode.Succeeded, (await handler.UninstallAsync(context, default)).Code);
+            Assert.False(File.Exists(Path.Combine(game.FullName, "reframework", "autorun", "Reward Multiplier.lua")));
+            Assert.False(File.Exists(Path.Combine(game.FullName, "reframework", "data", "Reward Multiplier", "config.json")));
         }
         finally { game.Delete(true); }
     }
